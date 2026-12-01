@@ -24,6 +24,7 @@ wave, and for testing hypotheses about how a house behaves thermally.
 
 ## Installation
 
+<!-- ha-marketplace:exclude-start -->
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=minchinweb&repository=ha-home-thermal-lab&category=integration)
 
 1. Click the button above. It opens this repository in the Marketplace
@@ -48,6 +49,7 @@ instead (download it, then restart Home Assistant). Without either, copy
 folder and restart. Until that restart Home Assistant doesn't know Home Thermal Lab is
 there, and the **Add integration** link says it "does not support
 configuration via the UI".
+<!-- ha-marketplace:exclude-end -->
 
 The integration switches nothing. It needs Home Assistant 2025.3 or later, the
 recorder (default), and fetches an hourly forecast from Open-Meteo for the home
