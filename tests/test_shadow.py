@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Tests for the shadow controller and forecast loader."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime

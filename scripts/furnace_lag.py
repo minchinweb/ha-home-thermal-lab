@@ -81,9 +81,11 @@ def main() -> None:
         series = temperature_series(states)
         items = responses(calls, series, args.after)
         gaps = {
-            c.start: (calls[i + 1].start - c.end).total_seconds() / 60.0
-            if i + 1 < len(calls)
-            else 1e9
+            c.start: (
+                (calls[i + 1].start - c.end).total_seconds() / 60.0
+                if i + 1 < len(calls)
+                else 1e9
+            )
             for i, c in enumerate(calls)
         }
         print(f"{zone}  {'':<14}{head}")

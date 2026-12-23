@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Tests for whole-house power around events."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

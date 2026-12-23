@@ -199,10 +199,13 @@ def wall_light(room, face, held, azimuth, elevation, rotation: float = ROTATION)
     shade = house_shade(room, face, azimuth, elevation, rotation)
     return np.array(
         [
-            h.beam_on_plane(face, 90.0, azimuth[i] - rotation, elevation[i]) * shade[i]
-            + h.diffuse_on_plane(90.0, elevation[i])
-            if h
-            else np.nan
+            (
+                h.beam_on_plane(face, 90.0, azimuth[i] - rotation, elevation[i])
+                * shade[i]
+                + h.diffuse_on_plane(90.0, elevation[i])
+                if h
+                else np.nan
+            )
             for i, h in enumerate(held)
         ]
     )

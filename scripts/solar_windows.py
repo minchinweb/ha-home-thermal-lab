@@ -127,11 +127,13 @@ def main() -> None:
         if key not in planes:
             planes[key] = np.array(
                 [
-                    h.on_plane(
-                        face_name, tilt, azimuth[i] - args.rotation, elevation[i]
+                    (
+                        h.on_plane(
+                            face_name, tilt, azimuth[i] - args.rotation, elevation[i]
+                        )
+                        if h
+                        else np.nan
                     )
-                    if h
-                    else np.nan
                     for i, h in enumerate(held)
                 ]
             )

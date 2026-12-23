@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Tests for ``predict_rc.py --archive`` (the issued outdoor forecast)."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

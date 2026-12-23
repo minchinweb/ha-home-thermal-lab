@@ -4,6 +4,7 @@
 Home Assistant and voluptuous are not installed here, so the few modules the
 wiring imports from them are stubbed in ``sys.modules``.
 """
+
 from __future__ import annotations
 
 import asyncio

@@ -1,4 +1,5 @@
 """Tests for the annual ground-temperature wave."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime

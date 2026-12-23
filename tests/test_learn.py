@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Tests for learning a house's numbers from its history."""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta

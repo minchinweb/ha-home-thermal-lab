@@ -364,29 +364,33 @@ async def ws_zone(hass, connection, msg) -> None:
                 **brain.quality,
                 "note": brain.note,
                 "given": brain.given,
-                "terms": None
-                if model is None
-                else {
-                    "a": model.a,
-                    "c": model.c,
-                    "g": model.g,
-                    "w": model.w,
-                    "b": model.b,
-                    "h": model.h,
-                    "n": model.n,
-                    "x": model.x,
-                    "lag": model.lag,
-                },
+                "terms": (
+                    None
+                    if model is None
+                    else {
+                        "a": model.a,
+                        "c": model.c,
+                        "g": model.g,
+                        "w": model.w,
+                        "b": model.b,
+                        "h": model.h,
+                        "n": model.n,
+                        "x": model.x,
+                        "lag": model.lag,
+                    }
+                ),
                 "has_walls": has_walls(zone),
                 "below_ground": bool(zone["below_ground"]),
-                "wave": None
-                if brain.wave is None
-                else {
-                    "mean": brain.wave.mean,
-                    "swing": brain.wave.swing,
-                    "peak_hour": brain.wave.peak_hour,
-                    "band": brain.wave.band,
-                },
+                "wave": (
+                    None
+                    if brain.wave is None
+                    else {
+                        "mean": brain.wave.mean,
+                        "swing": brain.wave.swing,
+                        "peak_hour": brain.wave.peak_hour,
+                        "band": brain.wave.band,
+                    }
+                ),
             },
         },
     )

@@ -4,6 +4,7 @@
 Against real Home Assistant; skipped without ``homeassistant`` and
 ``pytest-homeassistant-custom-component`` (see ``test_archive_ha.py``).
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
@@ -16,7 +17,12 @@ common = pytest.importorskip("pytest_homeassistant_custom_component.common")
 from homeassistant.config_entries import ConfigSubentryData  # noqa: E402
 from homeassistant.setup import async_setup_component  # noqa: E402
 
-from custom_components.home_thermal_lab import DOMAIN, ENERGY, ZONE, sensor  # noqa: E402
+from custom_components.home_thermal_lab import (  # noqa: E402
+    DOMAIN,
+    ENERGY,
+    ZONE,
+    sensor,
+)
 from custom_components.home_thermal_lab.forecast import ForecastHour  # noqa: E402
 from custom_components.home_thermal_lab.irradiance import Irradiance  # noqa: E402
 from custom_components.home_thermal_lab.migrate import MINOR_VERSION  # noqa: E402

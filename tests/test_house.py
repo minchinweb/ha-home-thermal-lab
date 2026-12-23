@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Tests for forecasting a house's zones together."""
+
 from __future__ import annotations
 
 from dataclasses import replace

@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Room geometry derived from the balancing check."""
+
 from __future__ import annotations
 
 import math

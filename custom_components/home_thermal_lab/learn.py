@@ -241,12 +241,16 @@ def _block_rows(
                 (room[i + block] - room[i]) / (hours * block),
                 sum(light[j] for j in span) / block,
                 0.0 if wall is None else sum(wall[j] for j in span) / block,
-                0.0
-                if ground is None
-                else sum(ground[j] for j in span) / block - mean_room,
-                0.0
-                if neighbour is None
-                else sum(neighbour[j] for j in span) / block - mean_room,
+                (
+                    0.0
+                    if ground is None
+                    else sum(ground[j] for j in span) / block - mean_room
+                ),
+                (
+                    0.0
+                    if neighbour is None
+                    else sum(neighbour[j] for j in span) / block - mean_room
+                ),
                 0.0 if other is None else sum(other[j] for j in span) / block,
                 0.0 if other_cool is None else sum(other_cool[j] for j in span) / block,
                 0.0 if fan is None else sum(fan[j] for j in span) / block,

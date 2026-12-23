@@ -83,11 +83,9 @@ from .contributions import (
     dimmer_kw,
     forecast,
     held_values,
-    on_fraction,
 )
-from .contributions import (
-    history as split_history,
-)
+from .contributions import history as split_history
+from .contributions import on_fraction
 from .energy import MODES, Meter, furnace_mode
 from .forecast import ForecastHour, fetch_forecast
 from .ground import (

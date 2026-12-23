@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Tests for the wave fit."""
+
 from __future__ import annotations
 
 import math

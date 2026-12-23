@@ -1,5 +1,6 @@
 # Copyright (c) 2026 MinchinWeb
 """Tests for locations, loader and experiments (offline, fake fetcher)."""
+
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
