@@ -1,4 +1,5 @@
 """Room geometry derived from the balancing check."""
+from __future__ import annotations
 
 import math
 

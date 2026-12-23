@@ -3,6 +3,7 @@
 Skipped without ``homeassistant`` and ``pytest-homeassistant-custom-component``
 (see ``test_archive_ha.py``).
 """
+from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 

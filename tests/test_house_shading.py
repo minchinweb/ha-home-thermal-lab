@@ -1,4 +1,5 @@
 """The house's own shading of the kitchen windows."""
+from __future__ import annotations
 
 from house_shading import KITCHEN_EAST, PATIO_DOOR, ROTATION, lit_fraction
 

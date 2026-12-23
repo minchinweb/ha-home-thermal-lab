@@ -1,4 +1,5 @@
 """Shared fixtures for the tests against real Home Assistant."""
+from __future__ import annotations
 
 import pytest
 

@@ -1,4 +1,5 @@
 """Tests for the .env loader."""
+from __future__ import annotations
 
 import os
 

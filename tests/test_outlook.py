@@ -1,4 +1,5 @@
 """Tests for the zone outlook (hypothesis 16, revised)."""
+from __future__ import annotations
 
 from datetime import UTC, datetime
 

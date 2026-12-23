@@ -1,4 +1,5 @@
 """Tests for the websocket statistics client (fake socket)."""
+from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime

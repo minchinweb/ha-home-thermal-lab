@@ -1,4 +1,5 @@
 """Tests for the forecast archive (standard library and ``tmp_path``)."""
+from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 import gzip

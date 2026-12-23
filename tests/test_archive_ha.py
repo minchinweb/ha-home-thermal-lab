@@ -5,6 +5,7 @@ which the project does not install (Home Assistant does not run on Windows), so
 they are skipped without them. Run them where those are installed, for example
 in WSL: ``pytest -o asyncio_mode=auto tests/test_archive_ha.py``.
 """
+from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 import logging

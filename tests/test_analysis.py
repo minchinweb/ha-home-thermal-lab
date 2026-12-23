@@ -1,4 +1,5 @@
 """Tests for weather classes, groups, ranges, bands and Home Assistant history."""
+from __future__ import annotations
 
 from datetime import UTC, date, datetime
 import math
