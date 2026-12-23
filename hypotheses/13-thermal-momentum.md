@@ -20,6 +20,10 @@
 - **A second node** (air plus mass, 2R1C) is the most our data can identify; a full 5R1C is not. It would show up as a fast and a slow decay after a call. The overshoot and the master's dip and rebound are candidates. A wall or floor temperature sensor would identify the mass node directly.
 - Smoothing lags: a slope from a smoothed series (as in Versatile Thermostat) is late, so measure the furnace start lag from raw readings.
 
+**From the Smart Heating Control review (23 December 2026; see `docs/literature-review.md`, section c):**
+- It stops a call early from the model: simulate the room with the heat off, and stop when the peak reaches the band. That needs the overshoot in the model, so compare `furnace_lag`'s simulated peak with the measured overshoot first.
+- It compares 24 candidate delays (8 with a slower fade than rise) and keeps the one with the lowest error on predictions made before learning. The same test can choose `furnace_lag`.
+
 ## Results
 
 First look (see 05 for the table): after the furnace stops, the office (z4) stops rising almost at once (0.1 C more, peak 3 minutes later), while the basement (z2) keeps rising about 0.6 C for about 14 minutes. That suggests the basement has more momentum, or a slower air path, than the office. Thermostat resolution (about 0.1 C) limits this, and 10 days of data is only a start.

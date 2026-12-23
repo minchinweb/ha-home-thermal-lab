@@ -30,6 +30,11 @@ So the furnace is on whenever any zone calls for heat, and a zone's temperature 
 - A single on/off heating rate misfits a two-stage furnace (Climate Advisor's `Q` is bang-bang). Keep a rate per stage.
 - If this is reported as energy, CV(RMSE) and NMBE (ASHRAE Guideline 14) apply; for temperatures, use °C.
 
+**From the Smart Heating Control review (23 December 2026; see `docs/literature-review.md`, section c):**
+- Try a delivery lag that fades more slowly than it arrives: the heat left in the ducts and furnace after a call. Smart Heating Control learns separate rise and fade delays; our `furnace_lag` is the same both ways. Use raw readings, since no lag helped at 15 minutes (13).
+- Check for a call with no effect: after a set time, compare the rise with what the zone model expected, and flag a rise below a third of it. Skip zones expected to rise less than 0.3 °C. It would show a stuck damper or a blocked register.
+- Time spent waiting for the zone board (a call held while it serves an opposing one) is not heating. Leave it out of the rate, but count it in any start-early time.
+
 ## Results
 
 First look (9 days, late October 2026; `scripts/hvac_overview.py`): z4 (office) heated 3.2 h/day in about 11 runs (median 9 min, longest 84 min) on every day. z2 (basement) heated 0.8 h/day in 6 runs (median 6 min). z1 and z3 never called for heat. No cooling. Every zone also shows long fan-only periods (5-14 h/day), including runs of 6-12 h, which will matter for 08 (fan flux).

@@ -53,8 +53,9 @@ forecast, and only makes sense once B and C hold up.
   Summary of `docs/literature-review.md`. Hypotheses 04, 05, 09, 11, 12, 13,
   16 and 17 have a note on it. The Manual J prior art (Eldr and
   projects.manual-j, `docs/prior-art-review.md`) adds notes to 03, 04, 07,
-  11 and 16. Report temperature errors as RMSE and mean
-  bias in °C, not as CV(RMSE) or NMBE.
+  11 and 16. The Smart Heating Control review (literature review, section c)
+  adds notes to 04, 05, 09, 11, 13, 16 and 17. Report temperature errors
+  as RMSE and mean bias in °C, not as CV(RMSE) or NMBE.
 - AC and oven are not individually metered, so they are unexplained terms
   in the electrical-to-heat balance (#14).
 

@@ -156,6 +156,12 @@ The literature review (`docs/literature-review.md`, Summary) found nothing that 
 6. **Horizon: 24 h for room temperature.** Beyond a day the room temperature is mostly the thermostat's program. A week-ahead figure, if wanted, should be energy or degree-hours (as Heating Analytics does), with a band built from measured week-sum errors and left out until enough weeks exist.
 7. **Later, once the archive has a few weeks:** run the season-transition test from Heating Analytics' `DESIGN.md` §8. Bucket the 6 h error by the trailing 48–72 h outdoor trend, and look for a signed bias before adding any multi-day state.
 
+**From the Smart Heating Control review (23 December 2026; see `docs/literature-review.md`, section c):**
+- Its model is a one-zone model with a heat lag, simpler than ours, and the first backtest above already found a one-zone model worse than the profile. Nothing in it changes the method: keep the hybrid.
+- Backtest Huber weights in the block fit (04) and a furnace lag with separate rise and fade (05). Use fits made after the December 2026 gap fix as the baseline, since the fix changes the fits being compared.
+- Its predicted line has no uncertainty. Draw ours with a band from the archived errors at each lead.
+- Report the forecast in household terms beside the scores: what was predicted, what happened, and how far off it was.
+
 **From the prior-art review (4 November 2026; see `docs/prior-art-review.md`):**
 - Archive the parameters the model *applied* for each forecast, not the configured ones. They differ whenever a term is gated out (item 3) or a fit falls back. Eldr found a declared 0.5 against an applied 3.66 only because its export carried the applied value.
 - When comparing two forecast runs or two models, report the change in inputs (weather source, fitted terms) first, then the per-room change, and count a change only above both an absolute and a relative threshold, so rounding is not reported as change (Eldr's `--diff`).

@@ -16,6 +16,11 @@
 - When the House Structure side uses a default (nominal R-20 walls, R-35 roofs, R-3 doors, the default `ach`), say so beside the comparison, as Eldr does for borrowed U-values. Otherwise a mismatch looks like a measurement when it is a guess.
 - Below-grade walls currently use the bare wall's R against the soil temperature. That leaves out the soil's own resistance and uses the annual soil mean as the sink (see 03). Use the basement fit to decide between that and Eldr's effective-U convention.
 
+**From the Smart Heating Control review (23 December 2026; see `docs/literature-review.md`, section c):**
+- Give surprising blocks less weight (Huber weights: beyond 2.5 times the usual error the weight shrinks in proportion). Our block fit is plain least squares, so one unlogged open door or window counts in full in the envelope rate.
+- Keep the constant term. Smart Heating Control has none, so heat from people and appliances is absorbed into its loss rate. By hand from the first office fit (16), such a model matched at -0.5 °C outdoors would cool about 40% too slowly at -25 °C.
+- Gaps in the readings must not count as a steady room, which pulls the fitted rate towards 0. Zone fits made before the December 2026 fix (see the changelog) may include such gaps if a sensor dropped out.
+
 **Caveats:** Neighbouring rooms exchange heat too (10), and zoning leakage keeps "off" zones from being isolated.
 
 **Data:** Room and outdoor temperatures, ground model from 03, furnace/AC call states, electrical use.

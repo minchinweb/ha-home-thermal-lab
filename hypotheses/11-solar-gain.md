@@ -17,6 +17,11 @@
 - Fit a sun term only after enough sunlit hours (excitation gating, as RoomMind and hypothesis 16 do).
 - ISO 52016-1 also puts transmitted sun straight into the zone air (a `g` value corrected for incidence), as our window model does. RC_BuildingSimulator's solar formulas are a checked reference for the incidence correction.
 
+**From the Smart Heating Control review (23 December 2026; see `docs/literature-review.md`, section c):**
+- Keep a sun term only when it is clearly above 0. It asks for 5 standard errors, because a simulated north room with cooking at noon otherwise learned a false sun. That is the kitchen's problem here. Bins are not independent, so our standard errors are too small and a high threshold is needed.
+- Choose the sunlit-wall lag by the error of predictions made before learning from each block. `fit_with_wall_lag` picks it by in-sample r2, which cannot see overfitting.
+- An hour with no irradiance reading is unknown, not dark. Until the December 2026 fix our zone fits counted it as 0 W/m2.
+
 **From the prior-art review (4 November 2026; see `docs/prior-art-review.md`):**
 - The Manual J codes reviewed use design-day solar tables: Eldr interpolates between four cardinal values with no shading or time of day, and projects.manual-j's ACCA-style table merges NE/NW, E/W and SE/SW. Neither is good enough for a forecast. Keep the fitted per-window apertures and horizons; use tables only as a sanity check on the design load.
 - If we ever transcribe a solar table, check that each row rises with ΔT and that no rows repeat, and record the source edition. projects.manual-j's has nine rows that fall somewhere and four identical rows across different shade coefficients.

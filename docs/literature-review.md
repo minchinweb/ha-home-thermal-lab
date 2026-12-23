@@ -67,8 +67,29 @@ Added after the reviews of Eldr and projects.manual-j ([prior-art-review.md](pri
 6. **A one-line sanity check:** `Q = ΔT · Σ A/R` over the outside surfaces (projects.manual-j's brief). If a fitted UA (04) or the House Structure load is far from it, look at infiltration or ΔT first.
 7. **Check any transcribed table** for monotonicity and repeated rows, and record its source edition. projects.manual-j's solar table has nine non-monotone rows and four identical rows across different shade coefficients.
 
+### Copy: from Smart Heating Control
+
+Added 23 December 2026. Detail in the Smart Heating Control code review in section c. It is MIT-licensed, so code can be reused if its copyright notice is kept.
+
+**Modelling**
+1. **Choose between candidates by the error of predictions made before learning.** Each inertia candidate predicts a stretch, is scored, and only then learns from it. `fit_with_wall_lag` picks our wall lag by in-sample r², which cannot see overfitting. Applies to 11 and 13.
+2. **Down-weight surprises (Huber weights).** Beyond 2.5 times the usual error a stretch's weight shrinks in proportion. Our block fit is plain least squares, so one unlogged open door counts in full. Applies to 04, 09 and 16.
+3. **Keep a sun term only when it is clearly non-zero**: enough squared sun signal, and a gain at least 5 standard errors from 0. We drop only negative sun terms. Applies to 11.
+4. **Let heat fade more slowly than it arrives** (separate rise and fade delays). Our furnace lag is symmetric. Try it only on raw readings: at 15 minutes, no lag helped (13).
+
+**Problems to handle**
+5. **An exclusion list for learning**, each entry with a reason: window or door open, another heater running, devices unavailable, heat-source state unknown, readings too far apart. Ours has no open-window exclusion, and it bridges sensor gaps (next item).
+6. **A gap is not a steady room.** Our fits used to drop `unavailable` rows and hold the last value across the gap, so a dead sensor taught them that the room does not cool. A missing irradiance hour was likewise binned as 0 light. Both are now unknown and left out (fixed with this review: `calls.held_readings`, `learn.bin_held`). A sensor that goes silent without turning `unavailable` still looks steady.
+
+**Presentation**
+7. **Show learning as progress towards a named requirement** ("with heating 2 of 4 h"), and say what is used meanwhile.
+8. **Give learned numbers in household units**: "40 min/°C", "falls 0.75 °C/h now", and a small warm-up and cool-down curve, not `a`, `h` and `lag`.
+9. **Report how predictions turned out** in plain words ("12 min late", "in time / late / not reached").
+10. **Always say why.** One reason line for what is happening now, and one for why nothing is.
+
 ### Not worth copying
 
+- Smart Heating Control's model as a whole: one room, no neighbour term, no constant gain and no below-ground term. Our open zones need the first of these (16), and the office's fitted constant gain is large. Its device handling (TRVs, valves, boiler circuits) does not apply to a zoned furnace.
 - Heating Analytics' model core: temperature and wind buckets, 3D and 4D solar vectors, and Track B/C COP smearing. These attribute energy for heat pumps. We forecast room temperature with a gas furnace.
 - RoomMind's optimiser as a reference for optimal control. It is a greedy search. A horizon-optimal plan is a MILP or dynamic-programming problem (EMHASS, Langer and Völling).
 - Weather Fusion AI (obfuscated code) and EcoEdge's accuracy claims (no figures).
@@ -93,6 +114,7 @@ Added after the reviews of Eldr and projects.manual-j ([prior-art-review.md](pri
 | **Home Performance** | [Hugofromfrance/home_performance](https://github.com/Hugofromfrance/home_performance) (HACS, MIT, v1.4.2) | Estimates whole-house heat-loss coefficient K (W/°C) and rates insulation A+ to D | Steady-state K = E_thermal / (ΔT × duration), 7-day rolling window, fixed thresholds, no calibration | **Partly**: `models.py` and `const.py` read. **Confirmed as the installed version** (v1.4.2): Home Assistant entity names ("Home Performance - <room> Avg delta T 24h", "Window open") match this repo's source. |
 | **Versatile Thermostat** | [jmcollin78/versatile_thermostat](https://github.com/jmcollin78/versatile_thermostat) (HACS, v10.6.3) | Feedback thermostat for switch, valve or climate heaters: presets, window, presence, power management, Auto-TPI learning | None for temperature. TPI law Kint·(T_set−T_in)+Kext·(T_set−T_out); EMA and one-step slope; no forecast | **Yes**: `prop_algo_tpi.py`, `ema.py`, `open_window_algorithm.py`, `auto_start_stop_algorithm.py`, and parts of `auto_tpi_manager.py` at commit `0860f19`. See the Versatile Thermostat code review. |
 | **Climate Advisor** | [gunkl/ClimateAdvisor](https://github.com/gunkl/ClimateAdvisor) (HACS default store, MIT, v0.8.60). Earlier searched under its old name, gunkl/SmartHVAC; the clone was the same integration. | Runs a thermostat from the weather forecast: classifies each day, holds one comfort-edge setpoint, pauses HVAC on open doors and windows, runs natural ventilation, and learns a one-node thermal model | One-node ODE: dT/dt = k_passive·(T − T_out) + Q + k_solar·solar_factor, with Q = ±k_active while the HVAC is driving. Coefficients from OLS and EWMA by confidence grade. | **Partly**: `learning.py` (the k estimators and EWMA cache), the physics simulators in `coordinator.py`, and `docs/08`, `thermal-model-v3-spec.md`. The 16k-line coordinator and 20k-line automation were not read in full. See the Climate Advisor code review. |
+| **Smart Heating Control** | [sandreialexandru/Smart-Heating-Control](https://github.com/sandreialexandru/Smart-Heating-Control) (MIT, v2.7.3; integration domain `advanced_climate`) | Schedules and controls room heating (TRVs, relays, thermostats, a shared boiler) by presence, windows and weather, with a card and a panel. Learns each room for optimal start and stop, and draws a 12 h predicted temperature. | Grey-box single-node RC per room, with a lag on the heat input: dT/dt = (h − c·T_out)·q − k·(T − T_out) + s·S. h, c, k and s by recursive weighted least squares; the lag from 24 candidates by prediction error. | **Partly**: `learning.py`, `sun.py`, `preheat.py`, `trend.py`, `mold.py`, `window.py`, `device_trust.py`, `room_optimal.py`, `room_calibration.py`, `setup_checks.py`, the chart's prediction (`chart/data.js`) and `docs/learning.md` in full; parts of `room_heating.py`, `room_alerts.py`, `house_weather.py`, `engine.py` and the card. Not run. Commit `bf91a18`. See the Smart Heating Control code review. |
 | **RC_BuildingSimulator** | [architecture-building-systems/RC_BuildingSimulator](https://github.com/architecture-building-systems/RC_BuildingSimulator) (MIT, v0.1, last push 7 March 2021). Installable fork: [rcbsim](https://pypi.org/project/rcbsim) 0.3b0 (October 2024). | Python 5R1C simulator of ISO 13790 Annex C, with supply and emission models and EPW-driven solar gains; for building energy design studies | 5R1C with air, surface and mass nodes; one lumped capacitance c_m = 165 kJ/m²K × floor area; hourly Crank–Nicolson step; HVAC demand found by a 10 W/m² probe, with unlimited capacity by default | **Yes**: `building_physics.py`, `supply_system.py`, `emission_system.py` and the solar formulas in `radiation.py`, at `97c1cdd`; the `rcbsim` sdist diffed against it. Not run; wiki theory page not read. See the RC_BuildingSimulator code review. |
 | **Eldr** | [SiliconSaga/eldr](https://github.com/SiliconSaga/eldr) (no licence) | Manual J, S and D from a Sweet Home 3D model; demo-grade, not ACCA-certified | Steady-state design-day loads: Σ U·A·ΔT per surface, infiltration, flat cardinal solar, sol-air attic | **Yes**, read, not run. See [prior-art-eldr.md](https://github.com/minchinweb/ha-manual-j/blob/master/docs/prior-art-eldr.md) (in Manual J). |
 | **projects.manual-j** | [Code4Community-Lexington/projects.manual-j](https://github.com/Code4Community-Lexington/projects.manual-j) (GPL-3.0) | Early student skeleton for Manual J | Winter conduction only, and the one function does not run yet | **Yes**, read, not run. See [prior-art-projects-manual-j.md](https://github.com/minchinweb/ha-manual-j/blob/master/docs/prior-art-projects-manual-j.md) (in Manual J). |
@@ -496,6 +518,85 @@ Read from a shallow clone of `gunkl/ClimateAdvisor` (v0.8.60, 2026-11-04). Read 
 
 **Follow-up (todo).** Review the Climate Advisor changes from v0.8.60 (4 November 2026) to v0.9.41. Check whether the thermal model, the `compute_k_passive` window split, the solar range guard, the confidence-graded EWMA and the overshoot clamp changed, and update the equations above if they did.
 
+### Smart Heating Control code review
+
+Read from a shallow clone of `sandreialexandru/Smart-Heating-Control` at `bf91a18` (v2.7.3, 23 December 2026). The files read are listed in section a. Not read: `alerts.py`, most of `engine.py`, `house*.py` and `room*.py`, the config flow, `docs/SPEC.md`, and the tests beyond a search. Neither the code nor its tests were run. Paths below are under `custom_components/advanced_climate/` unless they start with `docs/` or `tests/`.
+
+**What it does.** A heating controller for radiators and underfloor heating: schedules, presence, windows, manual changes, a shared boiler with circuits, alerts, a dashboard card and a sidebar panel. It is heating only. The learned model serves four jobs: starting early for a scheduled rise, stopping early before a scheduled fall, switching relays ahead of the overshoot, and the predicted line on the chart. An alert also uses it (below).
+
+**What type of modelling it uses.** A physical model with learned numbers (grey-box), not machine learning: a first-order RC model per room, plus a first-order lag on the heat input. It is the same family as RoomMind, Climate Advisor and our zone model.
+
+`dT/dt = (h − c·T_out)·q − k·(T − T_out) + s·S`, and `dq/dt = (u − q)/τ` with u = 1 while heating.
+
+| Term | Meaning | Ours |
+|---|---|---|
+| h | Warming at full heat and 0 °C outdoors, °C/h | `h` |
+| c | Weather curve: extra heat per °C colder outdoors (a boiler that raises its water temperature, or a heat pump that weakens) | none; a two-stage furnace needs a rate per stage instead (05) |
+| k | Loss per °C of indoor-outdoor difference, 1/h | `a` |
+| s·S | Sun: S = sin(elevation) × (1 − 0.75·cover^3.4), the Kasten and Czeplak cloud factor | `g` and `w`, on irradiance per window face |
+| q, τ, τ_off | Share of the heat arriving, with a rise delay and a longer fade delay | `lag`, the same both ways |
+| none | Constant gain, ground, neighbouring zones, fan, cooling | `c`, `b`, `n`, `x`, `f`, `s`, `e`, `y` |
+
+Its `c` and `s` are not our `c` and `s`.
+
+**How it learns** (`learning.py`)
+1. Each 30-minute stretch gives one equation: the temperature change against the mean drivers. Only the running sums are stored, so memory does not grow and a restart loses only the stretch in progress.
+2. h, k, c and s are solved from the 4×4 normal equations with a tiny ridge (0.01) towards 1 °C/h and no loss. Old stretches halve in weight after 7 days of *learned* stretches: the weights do not decay while learning is off, so autumn starts from spring's model.
+3. Terms are dropped and the rest refitted when k is negative, when the weather curve would leave no heat somewhere between −20 and 20 °C, or when the sun is not clearly seen. The weather curve is fitted only once outdoor temperatures while heating have a standard deviation of 1 °C.
+4. τ is not linear, so 24 candidates (16 symmetric from 0 to 12 h, 8 with a slower fade) are learned in parallel. The one with the lowest error, predicted before each stretch is learned, is used. A candidate added in an update waits for a week of stretches.
+5. The model is used after 4 h with heating and 4 h without. Until then: 60 min per °C, no loss, no lag.
+6. Prediction is a minute-by-minute simulation. Optimal start repeats it three times, because the mean forecast temperature depends on the start time it is solving for.
+
+**Reported accuracy.** All of it is simulation with the author's invented rooms (`docs/learning.md`, sections 9 and 10), and the page says so. Mean error of the morning warm-up time is 2–9 minutes without a weather curve. Mean error 3 h ahead in a south room falls from about 1.1 to 0.2 °C by day once the sun is learned. The simulated rooms have the same structure as the fitted model, so this tests the estimator, not the model. There are no measured-house results.
+
+**Useful pieces to copy or reimplement.**
+- **Prequential scoring** ("predict, score, then learn", `_Fit.add`). It gives an honest error for each candidate without a hold-out set. Use it to choose our wall lag and furnace lag.
+- **Huber weights** with the usual error as the scale, off for the first 10 stretches (`_Fit.add`).
+- **The sun significance test** (`_Fit._sun_seen`). The author chose 5 standard errors because a north room with cooking at noon learned a false sun without it. That is our kitchen's problem (11). The high threshold also covers for correlated residuals, which make the standard error too small.
+- **A guard at the edges of use.** The weather curve is rejected if it is unphysical anywhere in −20 to 20 °C, not only where data exists. For Edmonton the range should reach −40 °C.
+- **The heating-without-effect alert** (`room_alerts._check_no_effect`). After 2 h of heating it compares the rise with what the model expected from the same start and the measured outdoor mean, and alerts below a third of it. A room expected to rise under 0.3 °C is skipped, so a heater that is merely too weak is not reported as broken. We have every input for this already; it would flag a stuck damper, a blocked register or a failed call.
+- **Overshoot from the model** (`ThermalModel.extreme`): simulate with the heat off until the room turns, and stop the call when the peak reaches the band. This is the "stop about 0.2 °C early" of 13, for 17.
+- **The mold check** (`mold.py`): humidity at the coldest wall from indoor temperature, indoor humidity and outdoor temperature (DIN 4108-2, 80% for 60 minutes, cleared below 75%). At −30 °C outdoors its 0.70 factor puts that surface near 6 °C in a 21 °C room, so in Edmonton this is a real winter output. The 0.70 is a minimum for German construction, not a measurement of this house.
+
+**Limits of the model, and pitfalls to avoid.**
+- **No constant gain.** People, appliances and heat from other rooms have nowhere to go but k, h or s. The size, by hand from our own first office fit (a = 0.031, constant +0.38 °C/h, hypothesis 16): a model without the constant that matches the loss at −0.5 °C outdoors has k ≈ 0.013. At −25 °C it then predicts a fall of 0.61 °C/h where ours gives 1.05, about 40% too slow. The 7-day half-life hides this by re-learning, except when a cold snap arrives, which is when it matters most.
+- **No neighbours.** A zone that never calls gets no heated stretches, so it stays on the default for ever. A zone warmed by other zones' calls learns that heat as a low loss. Three of our four zones are like this.
+- **"Learned" means enough hours, not a good model.** There is no comparison with holding the temperature or with a daily profile. Our `grade` does this; keep it.
+- **Candidates are scored with their own weights.** Each one down-weights its own surprises, so the scores compared do not weigh the same stretches equally. Score on common weights if we copy this.
+- **The model exists twice**, in `learning.py` and in `chart/data.js` (`modelMinute`). No test names `modelMinute`, and I found none that compares the two. Optimal start also uses one mean outdoor temperature where the chart steps hourly, so the line and the start time can disagree. Draw what the integration computed, as we do.
+- **Waits are not learned.** Time spent asking for heat while the boiler waits is not counted, so optimal start can be late by that wait. For us it is a zone call held while the board serves an opposing call (05).
+- **No uncertainty on the predicted line.** It is one dotted line. The only error shown is per 30-minute stretch (°C/h), which does not tell a reader how far off tomorrow morning may be.
+- **Documentation drift.** `docs/learning.md` section 12 says ten inertia candidates; the code and section 5 have 24.
+
+**Common problems it has met.** From its changelog and guide; the numbers are its GitHub issues. These are the ones that could reach us.
+
+| Problem | Its answer | For us |
+|---|---|---|
+| A device keeps reporting "heating" after it stopped, or while off (#109, #111) | One function judges each report (`device_trust.py`): believed, ignored or replaced, with the reason shown | Check `hvac_action` against the reading before counting a call. We already know one sensor that never changes (05) |
+| Learned as "not heating" while every device was unavailable | The stretch is dropped | A gap now ends the hold (Summary, item 6) |
+| A sensor stays available but stops reporting | Left out after 12 h of silence, with an alert | Same, for the battery Zigbee room sensors |
+| A sensor drops out and the room average jumps | Window detection and the trend restart when the set of sensors changes | Same for any zone averaged from several sensors |
+| Another heater warms the room | The room steps back and learning stops | A term or an exclusion for space heaters |
+| No open-window sensor | A 1 °C drop in 3 minutes counts as open for 15 minutes | Candidate detector for 09; test it on the 3 November kitchen data |
+| Learned state after an update | Versioned; old versions are converted where possible, and new candidates wait a week | Same for our saved parameters |
+| Setup mistakes | Home Assistant Repairs, only for what is certain from the settings, cleared when fixed | A good home for "zone has no room in House Structure", which is only a log error now |
+| Alerts that flap | Separate raise and clear thresholds, and a minimum duration | Same for any alert we add |
+
+**Presenting the information.** From the guide, the card's code and the published screenshots.
+- **One chart, three lanes**: room and target on top, outdoor in its own band, heating runs as blocks at the bottom. Past is solid; future is dotted, dashed or paler, to the right of a labelled "now" line. Our room and outdoor charts are already split; the heating lane and the consistent past/future styling are the parts to check ours against.
+- **The predicted line follows how the device switches.** Where the thermostat's band is unknown, it holds the target and draws one pale "heats as needed" period, and so does not invent cycles.
+- **Learning panel**: state with its usual error, then one row per learned number with a caption ("30 min: the heat comes this late", "0.75 °C/h: falls now"). A term that was not learned says "none" or is left out; it is not shown as 0.
+- **Warming-up curve**: from the temperature now, the time to +1, +2 and +3 °C, and the cool-down as a dashed line. It turns `h`, `a` and `lag` into something a resident can check against experience.
+- **Trend arrow** only above 0.2 °C/h over 30 minutes, which is one 0.1 °C sensor step, so noise shows no arrow.
+- **Scorecard**: optimal starts as in time, late or not reached, with average minutes. A start that was interrupted is not counted.
+- **"For the same cold"**: heating hours per degree of indoor-outdoor difference, this period against the last. Easy to read, and we have the data. Theirs leaves out sun and wind and says so; for our two-stage furnace use energy, not hours.
+- **Say where the data ends**: "only the days Home Assistant still keeps (10 by default)" is printed under the chart it limits.
+- **What to do differently**: show a band on the forecast from our archived errors, and show the earlier forecast against what happened, which it does not.
+
+**Relevance to our forecasting.** Its structure is simpler than ours, and the first backtest in 16 already found a one-zone model worse than the daily profile here. Nothing in it argues for replacing the hybrid. Its value is in the estimator (scoring before learning, robust weights, the sun test), the exclusion list, and the presentation, which is the best of the projects reviewed.
+
+*Verification status: equations, constants and behaviour come from the source at `bf91a18`. Accuracy figures are the author's simulations and were not reproduced. The table of problems relies on the changelog and guide except where a file is named. The 40% figure is a hand calculation, not a fit.*
+
 ### RC_BuildingSimulator code review
 
 Read from a shallow clone of `architecture-building-systems/RC_BuildingSimulator` at `97c1cdd` (last push 7 March 2021), and the `rcbsim` 0.3b0 sdist from PyPI. Read in full: `building_physics.py` (about 590 lines), `supply_system.py` and `emission_system.py`, the solar formulas in `radiation.py`, and the test names. Not read: the examples, `epwreader.py`, the wiki. Tests were not run. The ISO 52016-1 account below comes from a 2019 comparison paper, not the standard text.
@@ -558,7 +659,7 @@ Results for that case: annual heating 5,096 kWh (52016-1), 5,452 kWh (13790), 5,
 | Model type | Examples | Pros | Cons |
 |---|---|---|---|
 | **Steady-state heat-loss coefficient** (K = E / (ΔT·t)) | Home Performance | Simple; one number; easy to explain; no thermal mass to fit | No lag, no solar or internal gain terms; biased by stable temperatures and day/night swings; only comparable within one install |
-| **Single-node RC (1R1C)** | RoomMind, EcoEdge (per room), Predheat (lumped, water loop) | Few parameters; analytic solution for constant inputs; captures warm-up/cooldown time constant | One temperature for the whole room; no fabric vs air split; can't represent stratification or inter-room flow |
+| **Single-node RC (1R1C)** | RoomMind, EcoEdge (per room), Predheat (lumped, water loop), Climate Advisor, Smart Heating Control (per room, with a lag on the heat) | Few parameters; analytic solution for constant inputs; captures warm-up/cooldown time constant | One temperature for the whole room; no fabric vs air split; can't represent stratification or inter-room flow |
 | **Multi-node RC (2R2C, 3R3C, 5R1C, 6R3C)** | ISO 13790 5R1C, RC_BuildingSimulator, thermal-rc-toolbox, Modelica libraries | Separates air and fabric; standard in building science; more realistic lag | More parameters, identifiability problems; ISO 13790's hourly 5R1C lumps all capacity into one node, which underestimates the time constant (see the RC_BuildingSimulator review) |
 | **Online filter (EKF / UKF)** | RoomMind (EKF), Radecki & Hencey (UKF), Zamani thesis (UKF) | Learns parameters while running; adapts to change; can estimate unknown loads | Linearisation error (EKF); sensitive to noise and tuning; can drift without excitation; only as good as the model structure |
 | **Batch grey-box fit (ML/Bayesian/maximum-likelihood)** | Bacher & Madsen 2011 method; thermal-rc-toolbox (GA) | Uses full history; reports uncertainty; model selection by likelihood ratio | Needs excitation; slow; results depend on the chosen structure |
@@ -669,6 +770,7 @@ Ordered by how central they are to our work. "Expected application" is what the 
 18. **Observe zero or skip for hot-water cycles.** If we model them, simulate the skip-versus-observe-zero drift in Heating Analytics' `DESIGN.md` §2 on a synthetic duty cycle before choosing a treatment.
 19. **Heating energy in warm hours.** Heating Analytics' Track C spreads an MPC unit's heating energy into hours above the balance point, because those hours carry cooling weights. For a heat-only unit, measure how much heating would land in warm hours on our data before copying the weighting.
 20. **Dual-interference skips.** Heating Analytics drops an hour from learning when solar and aux impact both exceed 0.1 kWh (`const.py:487`). Count how many hours that removes from our data before adopting the rule.
+21. **Robust weights and a rise/fade lag on our data.** Backtest two changes from the Smart Heating Control review in `scripts/predict_rc.py`: Huber weights in the block fit, and a furnace lag that fades more slowly than it rises, on raw readings. Compare against fits made after the sensor-gap fix (Summary, "Copy: from Smart Heating Control", item 6), which changes them.
 
 ---
 
