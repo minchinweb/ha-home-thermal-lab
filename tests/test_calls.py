@@ -64,6 +64,25 @@ def test_response_lag_dip_rebound():
     assert s["low"]["median_rise"] == pytest.approx(0.8)
 
 
+def test_held_readings_keeps_gaps():
+    from custom_components.home_thermal_lab.calls import held_readings
+
+    def row(minute, state, **attributes):
+        when = f"2026-11-01T00:{minute:02d}:00+00:00"
+        return {
+            "state": state,
+            "last_changed": when,
+            "last_updated": when,
+            "attributes": attributes,
+        }
+
+    rows = [row(10, "unavailable"), row(0, "20.5"), row(20, "nan"), row(30, "19")]
+    assert [v for _, v in held_readings(rows)] == [20.5, None, None, 19.0]
+    rows = [row(0, "heat", current_temperature=20.5), row(10, "unavailable")]
+    got = held_readings(rows, "current_temperature")
+    assert [v for _, v in got] == [20.5, None]
+
+
 def test_heat_setpoints_reads_changes_only():
     from datetime import UTC, datetime
 

@@ -6,6 +6,7 @@ import random
 
 import pytest
 
+from custom_components.home_thermal_lab.calls import held_readings
 from custom_components.home_thermal_lab.hvac import Run
 from custom_components.home_thermal_lab.learn import (
     NoHeatFit,
@@ -49,6 +50,52 @@ def test_bin_held_marks_gaps():
     out = bin_held([(T0 + timedelta(minutes=20), 5.0)], T0, 2, timedelta(minutes=15))
     assert out[0] is None
     assert out[1] == 5.0
+
+
+def test_bin_held_stops_at_an_unknown_reading():
+    minutes = timedelta(minutes=15)
+    series = [(T0, 20.0), (T0 + minutes, None), (T0 + 3 * minutes, 18.0)]
+    assert bin_held(series, T0, 4, minutes) == [20.0, None, None, 18.0]
+
+
+def test_lag_carries_over_an_unknown_value():
+    out = lag([0.0, None, 100.0], 1.0, 3.0)
+    assert out[1] is None
+    assert out[2] == pytest.approx(100 * (1 - math.exp(-1 / 3)))
+    assert lag([None, 50.0], 1.0, 3.0) == [None, 50.0]
+
+
+def test_dead_sensor_and_missing_light_do_not_bend_the_fit():
+    a, c, g = 0.05, 0.1, 0.004
+    hours, width, n = 0.25, timedelta(minutes=15), 800
+    outdoor = [-5.0 + 5 * math.sin(i / 15) for i in range(n)]
+    light = [max(0.0, 300 * math.sin(i / 96 * 2 * math.pi)) for i in range(n)]
+    room = [20.0]
+    for i in range(n - 1):
+        rate = a * (outdoor[i] - room[i]) + c + g * light[i]
+        room.append(room[i] + rate * hours)
+    dead, dark = range(200, 400), range(600, 650)
+    rows = [
+        {
+            "state": "unavailable" if i in dead else str(v),
+            "last_changed": (T0 + i * width).isoformat(),
+        }
+        for i, v in enumerate(room)
+    ]
+    binned = bin_held(held_readings(rows), T0, n, width)
+    assert all(binned[i] is None for i in dead)
+    seen = [None if i in dark else v for i, v in enumerate(light)]
+    fit = fit_no_heat(binned, outdoor, seen, [0.0] * n, hours)
+    assert fit.a == pytest.approx(a, abs=1e-6)
+    assert fit.c == pytest.approx(c, abs=1e-6)
+    assert fit.g == pytest.approx(g, abs=1e-6)
+    data = ZoneData(binned, outdoor, seen, [0.0] * n, hours)
+    starts = idle_starts(data, 4)
+    assert starts
+    assert not any(j in dark or i in dead for i in starts for j in range(i, i + 4))
+    # the simulation steps exactly, the data above in straight steps
+    exact = -math.log(1 - a * hours) / hours
+    assert refine_multistep(fit, data).a == pytest.approx(exact, abs=1e-5)
 
 
 def test_bin_fraction():

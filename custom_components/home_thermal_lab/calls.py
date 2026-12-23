@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+import math
 import statistics
 
 LOW = "auxHeat1"
@@ -111,6 +112,33 @@ def temperature_series(states: list[dict]) -> list[tuple[datetime, float]]:
         if value is not None:
             out.append((_when(row), float(value)))
     return sorted(out)
+
+
+def held_readings(
+    states: list[dict], attribute: str | None = None
+) -> list[tuple[datetime, float | None]]:
+    """A sensor's readings, oldest first, with None where it had no number.
+
+    For ``learn.bin_held``: the None ends the hold of the reading before it, so
+    an ``unavailable`` sensor leaves a gap instead of a steady temperature.
+    ``attribute`` reads that attribute (a thermostat's ``current_temperature``)
+    instead of the state.
+    """
+    out = []
+    for row in states:
+        if attribute is None:
+            raw, stamp = row["state"], row["last_changed"]
+        else:
+            raw = row.get("attributes", {}).get(attribute)
+            stamp = row["last_updated"]
+        try:
+            value = float(raw)
+        except (TypeError, ValueError):
+            value = None
+        if value is not None and not math.isfinite(value):
+            value = None
+        out.append((datetime.fromisoformat(stamp).astimezone(UTC), value))
+    return sorted(out, key=lambda reading: reading[0])
 
 
 def _held(series, when: datetime) -> float | None:

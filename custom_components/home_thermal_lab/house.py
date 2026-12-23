@@ -34,8 +34,8 @@ class ZoneHistory:
         start: Start time of bin 0.
         room: Room temperature per bin (None when unknown).
         outdoor: Outdoor temperature per bin.
-        light: Light on the windows and roof per bin.
-        wall: Lagged light on sunlit solid walls per bin.
+        light: Light on the windows and roof per bin (None when unknown).
+        wall: Lagged light on sunlit solid walls per bin (None when unknown).
         setpoint: Heating setpoint per bin (None when off or unknown).
         tau: The fading time of D's gap, hours (``routine.fit_offset_tau``).
         cool: Share of each bin the zone's cooling call ran.

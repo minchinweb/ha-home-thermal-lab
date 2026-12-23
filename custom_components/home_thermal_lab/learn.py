@@ -32,21 +32,25 @@ WALL_TAU_HOURS = 3.0  # a sunlit wall soaks up the sun and gives it up slowly
 
 
 def lag(
-    values: list[float],
+    values: list[float | None],
     step_hours: float,
     tau_hours: float,
     start: float | None = None,
-) -> list[float]:
+) -> list[float | None]:
     """Smooth a series as a wall would: a first-order lag.
 
-    It starts from ``start``, or from the first value when that is None.
+    It starts from ``start``, or from the first known value when that is None.
+    An unknown value stays None, and the wall keeps its state across it.
     """
-    if not values:
-        return []
     alpha = 1.0 - math.exp(-step_hours / tau_hours)
-    held = values[0] if start is None else start
-    out = []
+    held = start
+    out: list[float | None] = []
     for value in values:
+        if value is None:
+            out.append(None)
+            continue
+        if held is None:
+            held = value
         held += alpha * (value - held)
         out.append(held)
     return out
@@ -56,13 +60,16 @@ def bin_held(series: Series, start: datetime, bins: int, width: timedelta) -> li
     """Time-weighted mean of a held-value series in each bin (None if no data).
 
     Each reading holds until the next one, so a sensor that only reports on a
-    change still fills the bins in between.
+    change still fills the bins in between. A reading of None (the sensor was
+    unavailable) ends the hold and covers nothing.
     """
     seconds = width.total_seconds()
     sums = [0.0] * bins
     covered = [0.0] * bins
-    ordered = sorted(series)
+    ordered = sorted(series, key=lambda reading: reading[0])
     for k, (when, value) in enumerate(ordered):
+        if value is None:
+            continue
         until = ordered[k + 1][0] if k + 1 < len(ordered) else start + bins * width
         first = max(int((when - start) / width), 0)
         last = min(int((until - start) / width), bins - 1)
@@ -175,10 +182,10 @@ A_MAX = 0.5
 def _block_rows(
     room: list,
     outdoor: list,
-    light: list[float],
+    light: list,
     heating: list[float],
     hours: float,
-    wall: list[float] | None,
+    wall: list | None,
     ground: list | None,
     block: int,
     neighbour: list | None = None,
@@ -201,11 +208,12 @@ def _block_rows(
     while i + block < n:
         span = range(i, i + block)
         if (
-            any(room[j] is None or outdoor[j] is None for j in span)
+            any(room[j] is None or outdoor[j] is None or light[j] is None for j in span)
             or room[i + block] is None
             or any(heating[j] > 0 for j in span)
             or (i > 0 and heating[i - 1] > 0)
             or (cooling is not None and any(cooling[j] > 0 for j in span))
+            or (wall is not None and any(wall[j] is None for j in span))
             or (ground is not None and any(ground[j] is None for j in span))
             or (neighbour is not None and any(neighbour[j] is None for j in span))
         ):
@@ -237,11 +245,11 @@ def _block_rows(
 def fit_no_heat(
     room: list,
     outdoor: list,
-    light: list[float],
+    light: list,
     heating: list[float],
     hours: float,
     min_bins: int = 60,
-    wall: list[float] | None = None,
+    wall: list | None = None,
     ground: list | None = None,
     block: int = 1,
     neighbour: list | None = None,
@@ -267,7 +275,7 @@ def fit_no_heat(
     Args:
         room: Room temperature per bin (None when unknown).
         outdoor: Outdoor temperature per bin (None when unknown).
-        light: Light on the room's windows and roof per bin.
+        light: Light on the room's windows and roof per bin (None when unknown).
         heating: Fraction of each bin the furnace heated this zone.
         hours: Bin width in hours.
         min_bins: Fewest idle bins to trust a fit.
@@ -386,10 +394,10 @@ def problem(fit: NoHeatFit | None) -> str | None:
 def fit_with_wall_lag(
     room: list,
     outdoor: list,
-    light: list[float],
+    light: list,
     heating: list[float],
     hours: float,
-    raw_wall: list[float],
+    raw_wall: list,
     taus: tuple[float, ...] = (1.5, 3.0, 6.0),
     **kwargs,
 ) -> tuple[NoHeatFit | None, float]:
@@ -422,7 +430,7 @@ class ZoneData:
     Attributes:
         room: Room temperature per bin (None when unknown).
         outdoor: Outdoor temperature per bin (None when unknown).
-        light: Light on the windows and roof per bin.
+        light: Light on the windows and roof per bin (None when unknown).
         heating: Fraction of each bin the zone's furnace call ran.
         hours: Bin width in hours.
         wall: Lagged light on sunlit solid walls per bin, if any.
@@ -439,10 +447,10 @@ class ZoneData:
 
     room: list
     outdoor: list
-    light: list[float]
+    light: list
     heating: list[float]
     hours: float
-    wall: list[float] | None = None
+    wall: list | None = None
     ground: list | None = None
     neighbour: list | None = None
     other: list[float] | None = None
@@ -469,6 +477,8 @@ class ZoneData:
 def _usable(data: ZoneData, j: int) -> bool:
     return (
         data.outdoor[j] is not None
+        and data.light[j] is not None
+        and (data.wall is None or data.wall[j] is not None)
         and (data.ground is None or data.ground[j] is not None)
         and (data.neighbour is None or data.neighbour[j] is not None)
     )
@@ -595,9 +605,9 @@ def refine_multistep(
     if len(starts) < 10:
         return fit
     names = ["a", "c"]
-    if any(v > 0 for v in data.light):
+    if any(v is not None and v > 0 for v in data.light):
         names.append("g")
-    if data.wall is not None and any(v > 0 for v in data.wall):
+    if data.wall is not None and any(v is not None and v > 0 for v in data.wall):
         names.append("w")
     if data.ground is not None:
         names.append("b")

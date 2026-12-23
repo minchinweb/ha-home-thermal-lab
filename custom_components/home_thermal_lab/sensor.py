@@ -68,6 +68,7 @@ from .archive_store import get_store
 from .calls import (
     calls_from_states,
     heat_setpoints,
+    held_readings,
     responses,
     summarise,
     temperature_series,
@@ -432,8 +433,8 @@ class _Series:
 
     room: list
     outdoor: list
-    light: list[float]
-    raw_wall: list[float]
+    light: list
+    raw_wall: list
     heating: list[float]
     ground: list | None
     setpoint: list
@@ -462,8 +463,12 @@ def _zone_series(zone, rows, irradiance, lat, lon, start, end) -> _Series:
     bins = int((end - start) / width)
     climate = rows[zone["climate_entity"]]
     room_id = zone.get("room_entity")
-    room = _numbers(rows[room_id]) if room_id else temperature_series(climate)
-    outdoor = _numbers(rows[zone["outdoor_entity"]])
+    room = (
+        held_readings(rows[room_id])
+        if room_id
+        else held_readings(climate, "current_temperature")
+    )
+    outdoor = held_readings(rows[zone["outdoor_entity"]])
     heating = bin_fraction(
         runs_from_states(climate, end, {"heating"}, "hvac_action"), start, bins, width
     )
@@ -480,16 +485,19 @@ def _zone_series(zone, rows, irradiance, lat, lon, start, end) -> _Series:
         reading = by_end.get(
             mid.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
         )
+        # an hour without irradiance is unknown, not dark
         light.append(
-            0.0 if reading is None else _surface_light(lat, lon, zone, reading, mid)
+            None if reading is None else _surface_light(lat, lon, zone, reading, mid)
         )
         raw_wall.append(
-            0.0 if reading is None else _wall_light(lat, lon, zone, reading, mid)
+            None if reading is None else _wall_light(lat, lon, zone, reading, mid)
         )
     ground = None
     if zone["below_ground"]:
         if zone.get("ground_entity"):
-            ground = bin_held(_numbers(rows[zone["ground_entity"]]), start, bins, width)
+            ground = bin_held(
+                held_readings(rows[zone["ground_entity"]]), start, bins, width
+            )
         else:  # no sensor: the annual ground wave
             ground = [_ground_at(zone, start + (i + 0.5) * width) for i in range(bins)]
     return _Series(
@@ -981,7 +989,7 @@ class ZoneBrain:
         if not hours:
             return
         self.bias, self.bias_hours = outdoor_bias(
-            _numbers(outdoor_rows),
+            held_readings(outdoor_rows),
             [(h.time, h.temperature) for h in hours],
             end - timedelta(hours=BIAS_HOURS),
             end,
