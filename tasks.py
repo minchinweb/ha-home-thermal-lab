@@ -27,7 +27,8 @@ def upgrade(ctx):
 def lint(ctx):
     """Check code, formatting and `pyproject.toml`; changes nothing."""
     ctx.run("uv run ruff check", pty=False)
-    ctx.run("uv run ruff format --check", pty=False)
+    ctx.run("uv run black --check .", pty=False)
+    ctx.run("uv run isort --check-only .", pty=False)
     ctx.run("uv run validate-pyproject pyproject.toml", pty=False)
     ctx.run("uv run taplo format --check pyproject.toml", pty=False)
 
@@ -38,7 +39,8 @@ def format_code(ctx):
     """Apply safe lint fixes, import sorting and formatting (code and TOML)."""
     # unfixable problems exit non-zero; still format, `lint` reports them
     ctx.run("uv run ruff check --fix", pty=False, warn=True)
-    ctx.run("uv run ruff format", pty=False)
+    ctx.run("uv run black .", pty=False)
+    ctx.run("uv run isort .", pty=False)
     ctx.run("uv run taplo format pyproject.toml", pty=False)
 
 
