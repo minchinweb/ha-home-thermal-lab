@@ -226,6 +226,64 @@ async def test_score_sources(hass, store, clock, room_rows):
     assert entity._scores["error_1h"]["bias"] == pytest.approx(0.3)
 
 
+async def test_silent_room_sensor_is_not_scored(hass, store, clock, monkeypatch):
+    died = T0 - timedelta(days=2)
+    rows = [
+        {"state": "20.0", "attributes": {}, **stamp(died - timedelta(minutes=30 * k))}
+        for k in range(200, -1, -1)
+    ]
+
+    async def fake(hass, ids, start, end):
+        return {i: rows if i == "sensor.room_a" else [] for i in ids}
+
+    monkeypatch.setattr(sensor, "_recorded", fake)
+    entity = make_sensor(hass)
+    await store.append(archived(died - timedelta(hours=5), 20.2, 19.0))
+    await store.append(archived(died + timedelta(hours=1), 25.0, 19.0))
+    await entity._score()
+    assert entity._scores["error_1h"]["n"] == 1
+    assert entity._scores["error_1h"]["bias"] == pytest.approx(0.2)
+
+
+def test_calls_are_unknown_while_the_thermostat_is_out():
+    """A separate room sensor keeps working: its zone is not taken as idle."""
+    start = T0 - timedelta(days=2)
+    out = (start + timedelta(hours=10), start + timedelta(hours=14))
+    quarter = timedelta(minutes=15)
+    climate, room = [], []
+    for k in range(192):
+        t = start + k * quarter
+        dead = out[0] <= t < out[1]
+        attrs = {} if dead else {"hvac_action": "heating" if k % 8 == 0 else "idle"}
+        climate.append(
+            {
+                "state": "unavailable" if dead else "heat",
+                "attributes": attrs,
+                **stamp(t),
+            }
+        )
+        room.append({"state": str(20 + k % 2), "attributes": {}, **stamp(t)})
+    zone = {
+        "climate_entity": "climate.a",
+        "room_entity": "sensor.room_a",
+        "outdoor_entity": "sensor.out",
+        "below_ground": False,
+    }
+    rows = {"climate.a": climate, "sensor.room_a": room, "sensor.out": room}
+    got = sensor._zone_series(zone, rows, [], 50.0, -110.0, start, T0)
+    assert None not in got.room
+    for calls in (got.heating, got.cooling, got.fan):
+        assert [i for i, v in enumerate(calls) if v is None] == list(range(40, 56))
+    assert got.heating[0] == 1.0 and got.heating[1] == 0.0
+
+    # one thermostat that is out does not blank the house's other zones
+    other = sensor._Series([], [], [], [], [1.0], None, [], [0.0], [0.5])
+    gone = sensor._Series([], [], [], [], [None], None, [], [None], [None])
+    both = {"a": other, "b": gone}
+    assert sensor._effective_fan("a", both) == [0.5]
+    assert sensor._effective_fan("b", both) == [None]
+
+
 async def test_outdoor_forecast_is_archived_on_fetch(hass, store, monkeypatch):
     now = datetime.now(UTC).replace(microsecond=0)
 

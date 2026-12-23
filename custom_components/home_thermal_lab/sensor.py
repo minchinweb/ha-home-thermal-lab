@@ -67,8 +67,10 @@ from .archive_records import (
 from .archive_store import get_store
 from .calls import (
     calls_from_states,
+    end_silences,
     heat_setpoints,
     held_readings,
+    reporting,
     responses,
     summarise,
     temperature_series,
@@ -429,17 +431,17 @@ def _learn_blower(rows, item, end, watts):
 
 @dataclass
 class _Series:
-    """A zone's binned history (built in the executor)."""
+    """A zone's binned history (built in the executor); None where unknown."""
 
     room: list
     outdoor: list
     light: list
     raw_wall: list
-    heating: list[float]
+    heating: list
     ground: list | None
     setpoint: list
-    cooling: list[float] = field(default_factory=list)
-    fan: list[float] = field(default_factory=list)
+    cooling: list = field(default_factory=list)
+    fan: list = field(default_factory=list)
 
 
 @dataclass
@@ -468,16 +470,18 @@ def _zone_series(zone, rows, irradiance, lat, lon, start, end) -> _Series:
         if room_id
         else held_readings(climate, "current_temperature")
     )
-    outdoor = held_readings(rows[zone["outdoor_entity"]])
-    heating = bin_fraction(
-        runs_from_states(climate, end, {"heating"}, "hvac_action"), start, bins, width
-    )
-    cooling = bin_fraction(
-        runs_from_states(climate, end, {"cooling"}, "hvac_action"), start, bins, width
-    )
-    fan = bin_fraction(
-        runs_from_states(climate, end, {"fan"}, "hvac_action"), start, bins, width
-    )
+    room = end_silences(room, end)
+    outdoor = end_silences(held_readings(rows[zone["outdoor_entity"]]), end)
+    known = bin_held(reporting(climate, end), start, bins, width)
+
+    def share(action: str) -> list:
+        """The action's share of each bin; unknown while the thermostat is out,
+        whether or not a separate room sensor kept working."""
+        runs = runs_from_states(climate, end, {action}, "hvac_action")
+        ran = bin_fraction(runs, start, bins, width)
+        return [None if k is None else v for k, v in zip(known, ran, strict=True)]
+
+    heating, cooling, fan = share("heating"), share("cooling"), share("fan")
     by_end = {r.time: r for r in irradiance}
     light, raw_wall = [], []
     for i in range(bins):
@@ -495,6 +499,7 @@ def _zone_series(zone, rows, irradiance, lat, lon, start, end) -> _Series:
     ground = None
     if zone["below_ground"]:
         if zone.get("ground_entity"):
+            # not ``end_silences``: the ground can hold one reading for days
             ground = bin_held(
                 held_readings(rows[zone["ground_entity"]]), start, bins, width
             )
@@ -572,16 +577,29 @@ def _mean_of(values: list) -> float | None:
     return sum(known) / len(known) if known else None
 
 
-def _effective_fan(key: str, series: dict[str, _Series]) -> list[float]:
+def _sum_of(values: list) -> float | None:
+    """The sum, or None if any value is unknown."""
+    return None if any(v is None for v in values) else sum(values)
+
+
+def _effective_fan(key: str, series: dict[str, _Series]) -> list:
     """The fan share per bin for one zone, as the panel counts it: the fan runs
     for the zone alone, so it is cut where any other zone is calling for heat or
-    cool (the zone's own calls do not cut it)."""
+    cool (the zone's own calls do not cut it). None while the zone's thermostat
+    is out; another zone's that is out does not cut it."""
     own = series[key].fan
     others = [s for k, s in series.items() if k != key]
     out = []
     for i, fan in enumerate(own):
-        busy = max((min(1.0, o.heating[i] + o.cooling[i]) for o in others), default=0.0)
-        out.append(fan * (1.0 - busy))
+        busy = max(
+            (
+                min(1.0, o.heating[i] + o.cooling[i])
+                for o in others
+                if o.heating[i] is not None
+            ),
+            default=0.0,
+        )
+        out.append(None if fan is None else fan * (1.0 - busy))
     return out
 
 
@@ -599,7 +617,10 @@ def _fit_house(zones, rows, irradiance, lat, lon, start, end) -> dict[str, _Lear
         for z in zones
     }
     near_of = hub_neighbours(
-        {k: sum(s.heating) * hours for k, s in series.items()},
+        {
+            k: sum(v for v in s.heating if v is not None) * hours
+            for k, s in series.items()
+        },
         {z["climate_entity"]: z.get("neighbours", []) for z in zones},
     )
     origins_every = 48  # D's fading time is fitted from a forecast every 12 hours
@@ -609,7 +630,12 @@ def _fit_house(zones, rows, irradiance, lat, lon, start, end) -> dict[str, _Lear
     # per bin, the ``f`` term) and its own fan share (its supply air, ``s``).
     fans = {k: _effective_fan(k, series) for k in series}
     count = len(next(iter(series.values())).room)
-    house_fan = [max(f[i] for f in fans.values()) for i in range(count)]
+    # From the thermostats that report: one that is out for good must not leave
+    # the whole house without a fan share, and so without a fit.
+    house_fan = [
+        max((f[i] for f in fans.values() if f[i] is not None), default=None)
+        for i in range(count)
+    ]
     out = {}
     for zone in zones:
         key = zone["climate_entity"]
@@ -638,8 +664,12 @@ def _fit_house(zones, rows, irradiance, lat, lon, start, end) -> dict[str, _Lear
             neighbour = [
                 _mean_of([series[k].room[i] for k in near]) for i in range(count)
             ]
-            other = [sum(series[k].heating[i] for k in near) for i in range(count)]
-            other_cool = [sum(series[k].cooling[i] for k in near) for i in range(count)]
+            other = [
+                _sum_of([series[k].heating[i] for k in near]) for i in range(count)
+            ]
+            other_cool = [
+                _sum_of([series[k].cooling[i] for k in near]) for i in range(count)
+            ]
             coupled = fit(neighbour, other, other_cool)
             alone_err, coupled_err = _error_3h(found), _error_3h(coupled)
             if coupled_err is not None and (
@@ -989,7 +1019,7 @@ class ZoneBrain:
         if not hours:
             return
         self.bias, self.bias_hours = outdoor_bias(
-            held_readings(outdoor_rows),
+            end_silences(held_readings(outdoor_rows), end),
             [(h.time, h.temperature) for h in hours],
             end - timedelta(hours=BIAS_HOURS),
             end,
@@ -1398,11 +1428,8 @@ class ZoneForecastSensor(SensorEntity):
         except Exception:  # noqa: BLE001 - keep the last scores
             _LOGGER.warning("Could not score the forecast for %s", zone["name"])
             return
-        actual = (
-            _numbers(rows[room_id])
-            if zone.get("room_entity")
-            else temperature_series(rows[room_id])
-        )
+        attribute = None if zone.get("room_entity") else "current_temperature"
+        actual = end_silences(held_readings(rows[room_id], attribute), end)
         issued = issued_from_archive(records)
         if need_recorder:
             old = [

@@ -103,6 +103,16 @@ def bin_fraction(
     return [min(v, 1.0) for v in out]
 
 
+def _idle(share: float | None) -> bool:
+    """Whether a call is known not to have run in a bin (None: unknown)."""
+    return share is not None and share <= 0
+
+
+def _ran(share: float | None) -> bool:
+    """Whether a call is known to have run in a bin (None: unknown)."""
+    return share is not None and share > 0
+
+
 def least_squares(columns: list[list[float]], y: list[float]) -> list[float] | None:
     """Solve ``y ~ sum(beta_k * columns[k])`` by the normal equations.
 
@@ -200,7 +210,7 @@ def _block_rows(
     the zone's own fan).
 
     A block where the zone's own cooling call ran is not idle, as one where its
-    furnace ran is not.
+    furnace ran is not, nor is one where either is unknown.
     """
     rows = []
     i = 0
@@ -210,12 +220,16 @@ def _block_rows(
         if (
             any(room[j] is None or outdoor[j] is None or light[j] is None for j in span)
             or room[i + block] is None
-            or any(heating[j] > 0 for j in span)
-            or (i > 0 and heating[i - 1] > 0)
-            or (cooling is not None and any(cooling[j] > 0 for j in span))
+            or not all(_idle(heating[j]) for j in span)
+            or (i > 0 and not _idle(heating[i - 1]))
+            or (cooling is not None and not all(_idle(cooling[j]) for j in span))
             or (wall is not None and any(wall[j] is None for j in span))
             or (ground is not None and any(ground[j] is None for j in span))
             or (neighbour is not None and any(neighbour[j] is None for j in span))
+            or any(
+                calls is not None and any(calls[j] is None for j in span)
+                for calls in (other, other_cool, fan, own_fan)
+            )
         ):
             i += 1
             continue
@@ -276,7 +290,8 @@ def fit_no_heat(
         room: Room temperature per bin (None when unknown).
         outdoor: Outdoor temperature per bin (None when unknown).
         light: Light on the room's windows and roof per bin (None when unknown).
-        heating: Fraction of each bin the furnace heated this zone.
+        heating: Fraction of each bin the furnace heated this zone (None when
+            unknown, as for every other call share).
         hours: Bin width in hours.
         min_bins: Fewest idle bins to trust a fit.
         wall: Lagged light on the room's sunlit solid walls per bin, if any.
@@ -431,7 +446,8 @@ class ZoneData:
         room: Room temperature per bin (None when unknown).
         outdoor: Outdoor temperature per bin (None when unknown).
         light: Light on the windows and roof per bin (None when unknown).
-        heating: Fraction of each bin the zone's furnace call ran.
+        heating: Fraction of each bin the zone's furnace call ran (None when
+            unknown, as for every other call share).
         hours: Bin width in hours.
         wall: Lagged light on sunlit solid walls per bin, if any.
         ground: Ground temperature per bin, for a room below ground.
@@ -448,17 +464,17 @@ class ZoneData:
     room: list
     outdoor: list
     light: list
-    heating: list[float]
+    heating: list
     hours: float
     wall: list | None = None
     ground: list | None = None
     neighbour: list | None = None
-    other: list[float] | None = None
+    other: list | None = None
     setpoint: list | None = None
-    cooling: list[float] | None = None
-    other_cool: list[float] | None = None
-    fan: list[float] | None = None
-    own_fan: list[float] | None = None
+    cooling: list | None = None
+    other_cool: list | None = None
+    fan: list | None = None
+    own_fan: list | None = None
 
     def drivers(self, j: int) -> dict:
         """The keyword drivers of ``shadow.step`` over bin ``j``."""
@@ -481,6 +497,17 @@ def _usable(data: ZoneData, j: int) -> bool:
         and (data.wall is None or data.wall[j] is not None)
         and (data.ground is None or data.ground[j] is not None)
         and (data.neighbour is None or data.neighbour[j] is not None)
+        and data.heating[j] is not None
+        and all(
+            calls is None or calls[j] is not None
+            for calls in (
+                data.cooling,
+                data.other,
+                data.other_cool,
+                data.fan,
+                data.own_fan,
+            )
+        )
     )
 
 
@@ -491,10 +518,10 @@ def idle_starts(data: ZoneData, steps: int, every: int = 1) -> list[int]:
     for i in range(1, n - steps, every):
         if data.room[i] is None:
             continue
-        if any(data.heating[j] > 0 for j in range(i - 1, i + steps)):
+        if not all(_idle(data.heating[j]) for j in range(i - 1, i + steps)):
             continue
-        if data.cooling is not None and any(
-            data.cooling[j] > 0 for j in range(i - 1, i + steps)
+        if data.cooling is not None and not all(
+            _idle(data.cooling[j]) for j in range(i - 1, i + steps)
         ):
             continue
         if all(_usable(data, j) for j in range(i, i + steps)):
@@ -613,11 +640,11 @@ def refine_multistep(
         names.append("b")
     if data.neighbour is not None:
         names.append("n")
-    if data.other is not None and any(v > 0 for v in data.other):
+    if data.other is not None and any(_ran(v) for v in data.other):
         names.append("x")
-    if data.other_cool is not None and any(v > 0 for v in data.other_cool):
+    if data.other_cool is not None and any(_ran(v) for v in data.other_cool):
         names.append("y")
-    if data.fan is not None and any(v > 0 for v in data.fan):
+    if data.fan is not None and any(_ran(v) for v in data.fan):
         names.append("f")
     if fit.s != 0.0:  # only where the fit could tell it from ``f``
         names.append("s")
@@ -733,11 +760,11 @@ def fit_heat_rate(model: ZoneModel, data: ZoneData, min_calls: int = 5) -> float
     n = len(data.room)
     i = 1
     while i < n - 1:
-        if data.heating[i] <= 0 or data.heating[i - 1] > 0:
+        if not _ran(data.heating[i]) or not _idle(data.heating[i - 1]):
             i += 1
             continue
         end = i
-        while end < n - 1 and data.heating[end] > 0:
+        while end < n - 1 and _ran(data.heating[end]):
             end += 1
         end = min(end + 1, n - 1)  # include the bin after the call
         span = range(i, end)
@@ -780,18 +807,18 @@ def fit_cool_rate(model: ZoneModel, data: ZoneData, min_calls: int = 5) -> float
     n = len(data.room)
     i = 1
     while i < n - 1:
-        if data.cooling[i] <= 0 or data.cooling[i - 1] > 0:
+        if not _ran(data.cooling[i]) or not _idle(data.cooling[i - 1]):
             i += 1
             continue
         end = i
-        while end < n - 1 and data.cooling[end] > 0:
+        while end < n - 1 and _ran(data.cooling[end]):
             end += 1
         end = min(end + 1, n - 1)  # include the bin after the call
         span = range(i, end)
         if (
             data.room[i] is None
             or data.room[end] is None
-            or any(data.heating[j] > 0 for j in range(i, end + 1))
+            or not all(_idle(data.heating[j]) for j in range(i, end + 1))
             or not all(_usable(data, j) for j in span)
         ):
             i = end
@@ -826,7 +853,7 @@ def _cool_sensitivity(
 
 
 def cool_thermostat(
-    room: list, cooling: list[float], min_calls: int = 5
+    room: list, cooling: list, min_calls: int = 5
 ) -> tuple[float, float] | None:
     """The room temperature the zone's air conditioner stops at, and the rise
     above it at which it starts: ``(setpoint, band)``, or None if too few calls.
@@ -840,13 +867,18 @@ def cool_thermostat(
     n = len(room)
     i = 1
     while i < n:
-        if cooling[i] <= 0 or cooling[i - 1] > 0:
+        if not _ran(cooling[i]) or not _idle(cooling[i - 1]):
             i += 1
             continue
         end = i
-        while end < n and cooling[end] > 0:
+        while end < n and _ran(cooling[end]):
             end += 1
-        if end < n and room[i] is not None and room[end] is not None:
+        if (
+            end < n
+            and cooling[end] is not None
+            and room[i] is not None
+            and room[end] is not None
+        ):
             starts.append(room[i])
             ends.append(room[end])
         i = end
@@ -865,7 +897,7 @@ def heated_starts(data: ZoneData, steps: int, every: int) -> list[int]:
         return []
     out = []
     for i in range(1, len(data.room) - steps, every):
-        if data.room[i] is None:
+        if data.room[i] is None or data.heating[i - 1] is None:
             continue
         span = range(i, i + steps)
         if all(_usable(data, j) and data.setpoint[j] is not None for j in span):

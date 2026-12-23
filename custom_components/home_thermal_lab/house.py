@@ -38,9 +38,9 @@ class ZoneHistory:
         wall: Lagged light on sunlit solid walls per bin (None when unknown).
         setpoint: Heating setpoint per bin (None when off or unknown).
         tau: The fading time of D's gap, hours (``routine.fit_offset_tau``).
-        cool: Share of each bin the zone's cooling call ran.
+        cool: Share of each bin the zone's cooling call ran (None when unknown).
         fan: Share of each bin the fan ran for the zone alone (no other zone
-            calling for heat or cool).
+            calling for heat or cool; None when unknown).
         cool_setpoint: The room temperature the zone's air conditioner stops at,
             learned from its calls (None: too few, so the usual day is used).
         cool_band: How far above that the room must rise to start it.
@@ -53,8 +53,8 @@ class ZoneHistory:
     wall: list[float]
     setpoint: list
     tau: float
-    cool: list[float] = field(default_factory=list)
-    fan: list[float] = field(default_factory=list)
+    cool: list = field(default_factory=list)
+    fan: list = field(default_factory=list)
     cool_setpoint: float | None = None
     cool_band: float = 0.5
 

@@ -3,6 +3,9 @@ Changelog
 
 .. release:: unreleased
 
+  - :bug:`-` Zone model and forecast scores: a sensor that stopped reporting without turning ``unavailable`` still looked like a steady room. A reading that stands three times longer than is usual for that sensor (3 hours at least, 12 at most) is now unknown after its usual hold. A ground sensor is exempt, as the ground can hold one reading for days.
+  - :bug:`-` Zone model: while a thermostat was out and a separate room sensor kept working, the zone counted as not heating. Its heating, cooling and fan calls are now unknown then, and the fits leave that time out.
+  - :bug:`-` Forecast scores: a forecast was scored against a dead room sensor's last reading for up to 6 hours. One that falls due while the sensor is unavailable or silent is no longer scored.
   - :bug:`-` Zone model: a room, outdoor or ground sensor that went ``unavailable`` was held at its last reading for the whole gap, so the fit saw a room that never cooled, and an hour with no irradiance counted as dark. Both are now unknown, and the fits, the usual day and the outdoor bias leave them out. A zone's learned numbers may change at the next learning pass.
   - :feature:`-` Zone model: a **supply** term ``s`` for the zone's own fan call. The zone board sends fan-only supply air only to the zones calling for the fan, while the returns draw from every room, so each zone now has the house-wide fan (``f``, the returns) and its own fan share (``s``, either sign). A zone keeps ``s`` only if it forecasts idle history 3 hours ahead better. The forecast sensors show it as ``fan_supply``, and the archive's ``params`` include ``s``. Before, every zone was driven by the house-wide fan alone.
   - :feature:`-` ``scripts/fan_mixing.py`` (hypothesis 08) splits each room's fan-only time by whether its own zone was supplied, and compares each floor's cooling on no-fan nights against fan nights.

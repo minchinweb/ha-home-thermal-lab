@@ -29,6 +29,19 @@ def test_held_at_takes_the_last_reading_within_age():
     assert held_at(series, T0 + 9 * H, timedelta(hours=6)) is None
 
 
+def test_a_dead_sensor_is_not_scored():
+    actual = [(T0, 20.0), (T0 + H, None), (T0 + 5 * H, 18.0)]
+    assert held_at(actual, T0 + 2 * H, timedelta(hours=6)) is None
+    issued = [
+        Issued(T0, 0.5, 20.5),
+        Issued(T0, 3.0, 19.0),
+        Issued(T0 + H, 5.0, 18.5, 19),
+    ]
+    got = score(issued, actual, T0 + 9 * H)
+    assert set(got) == {0.5, 5.0}  # due while the sensor was out: left out
+    assert got[5.0].change_mae is None  # its start was not measured
+
+
 def test_score_groups_by_lead_and_skips_the_future():
     actual = [(T0 + k * H, 20.0 + 0.1 * k) for k in range(10)]
     issued = [

@@ -83,6 +83,60 @@ def test_held_readings_keeps_gaps():
     assert [v for _, v in got] == [20.5, None]
 
 
+def test_end_silences_follows_the_sensors_own_habit():
+    from custom_components.home_thermal_lab.calls import end_silences
+
+    hour = timedelta(hours=1)
+    # every 15 minutes for a day, then nothing for 5 hours, then back
+    chatty = [(T0 + k * hour / 4, 20.0) for k in range(97)]
+    last = chatty[-1][0]
+    back = (last + 5 * hour, 18.0)
+    got = end_silences([*chatty, back], back[0] + hour)
+    assert got == [*chatty, (last + hour, None), back]
+    # still silent at the end of the window
+    assert end_silences(chatty, last + 5 * hour)[-1] == (last + hour, None)
+    assert end_silences(chatty, last + 2 * hour) == chatty
+    # a slow sensor that holds 4 hours at a time is not silent after 6
+    slow = [(T0 + 4 * k * hour, 20.0) for k in range(20)]
+    assert end_silences(slow, slow[-1][0] + 6 * hour) == slow
+    # one reading all week says nothing about its habit
+    assert end_silences([(T0, 20.0)], T0 + 168 * hour) == [
+        (T0, 20.0),
+        (T0 + 4 * hour, None),
+    ]
+    assert end_silences([], T0) == []
+    # an unavailable stretch is already unknown, however long
+    out = [(T0, 20.0), (T0 + hour, None), (T0 + 90 * hour, 20.0)]
+    assert end_silences(out, T0 + 91 * hour) == out
+
+
+def test_attribute_updates_show_a_sensor_is_alive():
+    from custom_components.home_thermal_lab.calls import end_silences, held_readings
+
+    rows = [
+        {
+            "state": "20.5",
+            "last_changed": T0.isoformat(),
+            "last_updated": (T0 + timedelta(hours=k)).isoformat(),
+        }
+        for k in range(24)
+    ]
+    readings = held_readings(rows)
+    assert end_silences(readings, T0 + timedelta(hours=24)) == readings
+
+
+def test_reporting_is_unknown_while_the_thermostat_is_out():
+    from custom_components.home_thermal_lab.calls import reporting
+
+    states = ["heat", "unavailable", "off", "unknown"]
+    rows = [
+        {"state": s, "last_updated": (T0 + timedelta(minutes=k)).isoformat()}
+        for k, s in enumerate(states)
+    ]
+    got = reporting(rows, T0 + timedelta(hours=1))
+    assert [v for _, v in got] == [1.0, None, 1.0, None]
+
+
 def test_heat_setpoints_reads_changes_only():
     from datetime import UTC, datetime
 

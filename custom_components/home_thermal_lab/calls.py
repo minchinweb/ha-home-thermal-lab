@@ -28,6 +28,7 @@ import statistics
 
 LOW = "auxHeat1"
 HIGH = "auxHeat2"
+_BAD_STATES = frozenset({"unknown", "unavailable", ""})
 MIN_STEP = 0.05  # C; Ecobee readings move in about 0.06 C (0.1 F) steps
 
 
@@ -127,7 +128,8 @@ def held_readings(
     out = []
     for row in states:
         if attribute is None:
-            raw, stamp = row["state"], row["last_changed"]
+            # a row for an attribute alone still shows the sensor is alive
+            raw, stamp = row["state"], row.get("last_updated", row["last_changed"])
         else:
             raw = row.get("attributes", {}).get(attribute)
             stamp = row["last_updated"]
@@ -139,6 +141,55 @@ def held_readings(
             value = None
         out.append((datetime.fromisoformat(stamp).astimezone(UTC), value))
     return sorted(out, key=lambda reading: reading[0])
+
+
+# A sensor is silent once a reading has stood three times its usual longest hold.
+# That hold is kept between an hour (chatty sensors) and four (slow ones, and
+# those with too few readings to tell), so silence starts after 3 to 12 hours.
+SILENT_FACTOR = 3
+MIN_USUAL_HOLD = timedelta(hours=1)
+MAX_USUAL_HOLD = timedelta(hours=4)
+
+
+def end_silences(
+    readings: list[tuple[datetime, float | None]], end: datetime
+) -> list[tuple[datetime, float | None]]:
+    """``held_readings`` with None added where the sensor went silent.
+
+    A sensor that stops reporting without turning ``unavailable`` leaves its last
+    reading standing. How long a reading may stand depends on the sensor, so it
+    is judged by its own habit: the 95th percentile of the times between its
+    readings. One that stands ``SILENT_FACTOR`` times that long counts only for
+    the usual hold, and is unknown from there to the next reading (or ``end``).
+    """
+    if not readings:
+        return []
+    times = [*(t for t, _ in readings[1:]), end]
+    holds = sorted(
+        until - when
+        for (when, value), until in zip(readings[:-1], times[:-1], strict=True)
+        if value is not None and until > when
+    )
+    usual = holds[int(0.95 * len(holds))] if holds else MAX_USUAL_HOLD
+    usual = max(MIN_USUAL_HOLD, min(usual, MAX_USUAL_HOLD))
+    out = []
+    for (when, value), until in zip(readings, times, strict=True):
+        out.append((when, value))
+        if value is not None and until - when > SILENT_FACTOR * usual:
+            out.append((when + usual, None))
+    return out
+
+
+def reporting(states: list[dict], end: datetime) -> list[tuple[datetime, float | None]]:
+    """1.0 while a thermostat reports, None while it is unavailable or silent.
+
+    For ``learn.bin_held``: where it is None, whether the thermostat called for
+    heat, cool or the fan is unknown.
+    """
+    rows = [
+        (_when(row), None if row["state"] in _BAD_STATES else 1.0) for row in states
+    ]
+    return end_silences(sorted(rows, key=lambda reading: reading[0]), end)
 
 
 def _held(series, when: datetime) -> float | None:

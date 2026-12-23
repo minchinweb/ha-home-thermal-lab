@@ -23,7 +23,7 @@ import math
 
 from .learn import bin_held
 
-Series = list[tuple[datetime, float]]
+Series = list[tuple[datetime, float | None]]
 
 
 @dataclass(frozen=True)
@@ -64,7 +64,10 @@ class Score:
 
 
 def held_at(series: Series, when: datetime, max_age: timedelta) -> float | None:
-    """The last reading at or before ``when``, if not older than ``max_age``."""
+    """The last reading at or before ``when``, if not older than ``max_age``.
+
+    None too if that reading is None: the sensor was unavailable or silent.
+    """
     times = [t for t, _ in series]
     k = bisect_right(times, when) - 1
     if k < 0 or when - series[k][0] > max_age:
@@ -82,7 +85,8 @@ def score(
 
     Args:
         issued: The forecasts as made.
-        actual: The room temperature readings, oldest first.
+        actual: The room temperature readings, oldest first, with None where the
+            sensor was unavailable or silent (``calls.end_silences``).
         now: Forecasts for later than this are not scored yet.
         max_age: Oldest reading to take as the temperature at a time (a sensor
             that reports only on a change holds its value).

@@ -15,11 +15,13 @@ from custom_components.home_thermal_lab.learn import (
     bin_fraction,
     bin_held,
     blower_kw,
+    cool_thermostat,
     edge_steps,
     fit_heat_rate,
     fit_no_heat,
     fit_with_wall_lag,
     grade,
+    heated_starts,
     idle_starts,
     lag,
     least_squares,
@@ -29,6 +31,7 @@ from custom_components.home_thermal_lab.learn import (
     simulate_from,
     skill,
 )
+from custom_components.home_thermal_lab.shadow import ZoneModel
 
 T0 = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -96,6 +99,54 @@ def test_dead_sensor_and_missing_light_do_not_bend_the_fit():
     # the simulation steps exactly, the data above in straight steps
     exact = -math.log(1 - a * hours) / hours
     assert refine_multistep(fit, data).a == pytest.approx(exact, abs=1e-5)
+
+
+def test_unknown_calls_are_not_idle():
+    """A thermostat that drops out hides its calls from a working room sensor."""
+    a, c, h = 0.05, 0.1, 2.0
+    hours, n = 0.25, 800
+    outdoor = [-5.0 + 5 * math.sin(i / 15) for i in range(n)]
+    out = range(300, 360)
+    calls = [1.0 if i % 40 < 3 else 0.0 for i in range(n)]
+    for i in out:
+        calls[i] = 1.0 if i % 4 < 2 else 0.0
+    room = [20.0]
+    for i in range(n - 1):
+        rate = a * (outdoor[i] - room[i]) + c + h * calls[i]
+        room.append(room[i] + rate * hours)
+    seen = [None if i in out else v for i, v in enumerate(calls)]
+    light = [0.0] * n
+    fit = fit_no_heat(room, outdoor, light, seen, hours)
+    assert fit.a == pytest.approx(a, abs=1e-6)
+    assert fit.c == pytest.approx(c, abs=1e-6)
+    # taken as not heating, the same stretch bends the fit
+    off = [v or 0.0 for v in seen]
+    assert abs(fit_no_heat(room, outdoor, light, off, hours).c - c) > 0.02
+
+    data = ZoneData(room, outdoor, light, seen, hours, setpoint=[20.0] * n)
+    for starts in (idle_starts(data, 4), heated_starts(data, 4, 1)):
+        assert starts
+        assert not any(j in out for i in starts for j in range(i - 1, i + 4))
+    exact = ZoneModel(a, c)
+    assert fit_heat_rate(exact, data) == pytest.approx(h, rel=0.05)
+    # every other share: a block is used only where all are known
+    zeros = [0.0] * n
+    for name in ("cooling", "other", "other_cool", "fan", "own_fan"):
+        gap = [None if i in out else 0.0 for i in range(n)]
+        fit = fit_no_heat(room, outdoor, light, zeros, hours, **{name: gap})
+        assert fit.bins < n - len(out)
+        with_gap = ZoneData(room, outdoor, light, zeros, hours, **{name: gap})
+        assert not any(i in out for i in idle_starts(with_gap, 4))
+        refine_multistep(fit, with_gap)
+
+
+def test_cooling_calls_next_to_unknown_bins_are_left_out():
+    cooling = ([0.0] * 5 + [1.0] * 3) * 6 + [0.0]
+    room = [24.0 if v == 0 else 24.5 for v in cooling]
+    whole = cool_thermostat(room, cooling)
+    cooling[4] = cooling[16] = None  # just before the first call, just after another
+    assert cool_thermostat(room, cooling, 4) == whole
+    assert cool_thermostat(room, cooling, 5) is None
 
 
 def test_bin_fraction():
