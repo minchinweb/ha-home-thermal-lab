@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the .env loader."""
 from __future__ import annotations
 

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Electrical power of the furnace blower, from whole-house power (for an energy
 sensor; hypotheses 08 and 14).
 

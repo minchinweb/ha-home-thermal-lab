@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the forecast archive (standard library and ``tmp_path``)."""
 from __future__ import annotations
 

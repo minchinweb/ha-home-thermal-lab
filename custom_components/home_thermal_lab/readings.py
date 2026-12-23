@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Plain data types shared by the data sources and the experiments."""
 
 from __future__ import annotations

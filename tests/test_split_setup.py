@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """After the split: the Zones tab, Heat flow overlay, fitted rates and migration.
 
 Against real Home Assistant; skipped without ``homeassistant`` and

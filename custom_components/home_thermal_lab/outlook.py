@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """A zone's day ahead: forecast room temperature, furnace duty and target band.
 
 Standard library only. This is hypothesis 16 as revised after reading

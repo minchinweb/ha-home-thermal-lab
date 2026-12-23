@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Hourly solar irradiance from Open-Meteo (hypothesis 11).
 
 Uses the forecast endpoint with ``past_days``. Open-Meteo reports radiation as

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the cooling and fan terms: the simulation, and the fits that learn them."""
 from __future__ import annotations
 

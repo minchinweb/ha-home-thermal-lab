@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Relative size of the low (W1) and high (W2) heating stages (hypothesis 05).
 
 For each zone, compares how fast its room sensors warm during low-stage and

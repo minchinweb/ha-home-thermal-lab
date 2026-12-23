@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the wind loader."""
 from __future__ import annotations
 

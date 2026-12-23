@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Does the furnace blower, on its own, even out the house? (hypothesis 08)
 
 The zone board runs the blower whenever any thermostat asks for the fan, but

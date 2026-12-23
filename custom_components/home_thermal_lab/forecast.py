@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Hourly outdoor temperature and sunlight forecast from Open-Meteo (hypothesis 17)."""
 
 from __future__ import annotations

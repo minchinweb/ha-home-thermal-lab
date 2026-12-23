@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The house's own shading of the kitchen windows (hypothesis 11).
 
 The OpenStreetMap outline (House Structure measures it) is two blocks. In

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Fit a horizon (shading) profile for each room's windows (hypothesis 11).
 
 Trees to the south and east and a low house just south block the low sun. For

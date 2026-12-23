@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Furnace heating stage (W1 low, W2 high) from the Ecobee thermostats.
 
 The Ecobee climate entities report ``equipment_running`` (for example

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The house's own shading of the kitchen windows."""
 from __future__ import annotations
 

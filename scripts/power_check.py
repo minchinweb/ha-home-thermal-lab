@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Does the furnace show up in whole-house power? (hypothesis 14)
 
 Compares power just before, during and after whole-house heating episodes with

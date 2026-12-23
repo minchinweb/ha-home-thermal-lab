@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Build the archive's records (standard library only).
 
 The room record and the forecast sensor's attributes share some names

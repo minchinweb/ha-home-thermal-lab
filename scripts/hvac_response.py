@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """How each zone's temperature responds to furnace runs (hypotheses 05, 13).
 
 The zone board means the furnace runs whenever any zone calls for heat, so

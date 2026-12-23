@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Modelled energy of the furnace from the thermostats' state (05, 08, 14).
 
 The furnace has no meter of its own. Its state comes from the zone thermostats

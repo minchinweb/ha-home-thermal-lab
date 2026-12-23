@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Regress every room's temperature change on the things that drive it.
 
 For each room sensor, on fixed time bins (default 30 minutes)::

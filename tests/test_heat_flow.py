@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The Heat flow overlay's flows, from House Structure's rooms and the fitted zones."""
 from __future__ import annotations
 

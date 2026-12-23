@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Thermal momentum of each room (hypotheses 13 and 10).
 
 Three measurements per room sensor:

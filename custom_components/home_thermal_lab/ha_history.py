@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Read a temperature sensor's history from a Home Assistant instance.
 
 Uses the REST API (``/api/config`` and ``/api/history/period``), so the same

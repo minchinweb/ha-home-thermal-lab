@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Whole-house power by appliance, then the stove against room temperatures.
 
 Stage 1 regresses whole-house power on the washer's plug power, whether the dryer

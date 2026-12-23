@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Solar gain, window loss and roof gain per room (hypothesis 11, second model).
 
 Each room has the windows the house owner described, instead of a fit over all

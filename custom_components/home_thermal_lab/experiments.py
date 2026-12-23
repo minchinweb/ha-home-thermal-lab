@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Experiments for hypotheses 01 (sine wave) and 02 (solar-noon peak).
 
 Also measures the daily range (peak minus bottom) and how all of these change

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Effective heat capacity and window aperture per room (hypotheses 06, 11, 13).
 
 The fits elsewhere give everything in C per hour. With the measured supply

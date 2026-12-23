@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Fetch historical hourly weather from the Open-Meteo archive API.
 
 Data is requested in GMT and converted to local *mean solar time* (UTC plus

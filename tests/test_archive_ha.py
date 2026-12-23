@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests of the archive wiring against real Home Assistant objects.
 
 They need ``homeassistant`` and ``pytest-homeassistant-custom-component``,

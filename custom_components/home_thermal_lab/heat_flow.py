@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The Heat flow overlay on House Structure's House tab: where heat is going now.
 
 House Structure draws an overlay's flows at its drawing's anchors (see its

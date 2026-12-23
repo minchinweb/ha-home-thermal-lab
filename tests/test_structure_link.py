@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Zones filled in from House Structure's rooms."""
 from __future__ import annotations
 

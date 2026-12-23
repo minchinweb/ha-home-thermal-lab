@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The day ahead for all of a house's zones together (hypothesis 16).
 
 Standard library only. The zones are simulated together

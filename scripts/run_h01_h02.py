@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Run hypotheses 01 and 02 against Open-Meteo (and optionally Home Assistant).
 
 Usage (from the repository root)::

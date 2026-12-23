@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Predict each room's temperature for the coming day (hypothesis 16).
 
 A rolling-origin backtest. At local midnight of every test day, using only data

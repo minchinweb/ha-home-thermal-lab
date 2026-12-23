@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Learn a house's numbers from its own history (standard library only).
 
 Two fits the web setup can run on the recorder instead of asking for numbers:

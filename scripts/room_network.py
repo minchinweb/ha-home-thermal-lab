@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Room-to-room coupling from idle periods, as a network (hypothesis 10).
 
 The single-room cooling law ``dT/dt = a * (outdoor - room) + c`` lumps all

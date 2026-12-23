@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for forecast scoring, the outdoor bias and the target wave."""
 from __future__ import annotations
 

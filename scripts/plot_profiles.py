@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Draw average daily temperature profiles with percentile bands.
 
 Each panel shows, for one group of days, the temperature relative to each

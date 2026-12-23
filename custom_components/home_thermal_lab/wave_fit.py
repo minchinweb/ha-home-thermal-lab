@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Fit a 24 h sinusoid to a day of temperature samples (hypotheses 01 and 02).
 
 Pure standard library, so it runs inside Home Assistant without extra

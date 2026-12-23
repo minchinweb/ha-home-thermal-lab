@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Does a damped, lagged annual wave of air temperature predict soil? (hypothesis 03)
 
 Downloads daily means of air temperature and ERA5-Land modelled soil

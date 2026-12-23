@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Furnace start lag, and the dip and rebound after a call (hypotheses 05, 13).
 
 For every heating call of each zone, from the thermostat's own reading

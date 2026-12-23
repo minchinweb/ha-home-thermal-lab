@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the panel's series builders."""
 from __future__ import annotations
 

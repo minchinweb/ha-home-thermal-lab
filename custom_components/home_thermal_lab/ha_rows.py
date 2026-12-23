@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Read Home Assistant's recorder into plain rows (needs Home Assistant).
 
 Rows are dicts with ``state``, ``last_changed``, ``last_updated`` and

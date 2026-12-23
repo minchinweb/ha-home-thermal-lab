@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Set up Home Thermal Lab from the web interface.
 
 The integration entry holds the outdoor temperature sensor. Each sensor is a

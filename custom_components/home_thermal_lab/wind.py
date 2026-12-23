@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Hourly wind speed and direction from Open-Meteo (hypothesis 12).
 
 Uses the forecast endpoint with ``past_days``, which (unlike the archive) has

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Fit the contribution-chart terms per zone and print them as YAML.
 
 The coefficients of ``custom_components/home_thermal_lab/contributions.py``::

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The house's routine: the profile forecast (D) and the hybrid (hypothesis 16).
 
 Standard library only. Values are binned series (one per quarter-hour, None

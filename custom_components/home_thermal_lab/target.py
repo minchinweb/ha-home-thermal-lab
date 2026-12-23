@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The target wave: where a zone should be at each hour of the day.
 
 Standard library only. The project's aim is a room temperature that follows a

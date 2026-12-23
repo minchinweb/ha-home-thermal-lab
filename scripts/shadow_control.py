@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Shadow-mode controller: which furnace calls could have been skipped? (17)
 
 Nothing is switched. For every heating call in each zone, over the recorded

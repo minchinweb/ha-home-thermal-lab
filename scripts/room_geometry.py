@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Room sizes, supply airflow and window sizes (the owner's measurements).
 
 Floor sizes and ceiling heights are from the owner's HVAC balancing check

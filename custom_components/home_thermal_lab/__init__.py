@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Home Thermal Lab: experiments on house thermal behaviour, run inside Home Assistant.
 
 Set up from the web (Settings > Devices & services > Add integration; each

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for heating-call detection and response."""
 from __future__ import annotations
 

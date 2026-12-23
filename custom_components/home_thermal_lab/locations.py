@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Locations of interest for comparing daily temperature waves.
 
 Locations are plain data so users can supply their own. The intent is a mix

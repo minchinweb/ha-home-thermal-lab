@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Invoke tasks; run with ``uv run invoke --list``."""
 
 from __future__ import annotations

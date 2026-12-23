@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Turn recorded rows into the series the dashboard panel draws.
 
 Standard library only (tested without Home Assistant); ``panel.py`` reads the

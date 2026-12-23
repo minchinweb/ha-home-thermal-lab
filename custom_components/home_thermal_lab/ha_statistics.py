@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Read long-term statistics from Home Assistant over its websocket API.
 
 Home Assistant keeps hourly mean/min/max for sensors with a ``state_class``

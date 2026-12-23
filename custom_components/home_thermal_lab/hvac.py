@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Furnace/AC runs from on/off call-state history (hypotheses 05-08)."""
 
 from __future__ import annotations

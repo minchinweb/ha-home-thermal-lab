@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Settings that moved to House Structure and Manual J, removed from old entries.
 
 The split (``docs/split-spec.md``) moved the house's sizing out of the lab:

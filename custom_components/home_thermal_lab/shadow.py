@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Shadow-mode furnace controller (hypothesis 17), standard library only.
 
 Given a zone's no-heat model, the room temperature and setpoint now, and the

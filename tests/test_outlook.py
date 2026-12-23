@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the zone outlook (hypothesis 16, revised)."""
 from __future__ import annotations
 

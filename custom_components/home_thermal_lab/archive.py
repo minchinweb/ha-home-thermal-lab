@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Archive of the forecasts as issued, in files the recorder does not purge.
 
 Standard library only (like ``scoring.py``), so it can be tested without Home

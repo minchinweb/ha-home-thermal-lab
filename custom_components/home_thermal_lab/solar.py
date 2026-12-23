@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Solar timing in local mean solar time."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Compare the shadow sensors' log with what the thermostats actually did (17).
 
 Reads the history of each shadow sensor (``sensor.shadow_<zone name>``, created by

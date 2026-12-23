@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Showers from bathroom humidity, and the heat they leave behind (hypothesis 18).
 
 Water use is not metered, but a shower shows clearly in the bathroom's relative

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Heating calls of one zone, and how its thermostat responds (05, 13).
 
 A call is a run of ``hvac_action == "heating"`` on an Ecobee climate entity. Its

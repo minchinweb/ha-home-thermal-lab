@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Crossover bleed matrix: every room sensor against every calling combination.
 
 Rows are room sensors (the four zone thermostats plus the other rooms); columns

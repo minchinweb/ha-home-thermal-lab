@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Heat from the plug-metered appliances: kitchen fridge and computers, office
 computer, and the office's dimmed lights (hypothesis 14).
 

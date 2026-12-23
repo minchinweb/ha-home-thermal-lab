@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the modelled furnace energy."""
 from __future__ import annotations
 

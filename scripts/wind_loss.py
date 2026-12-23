@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Does wind speed or direction change how fast rooms cool? (hypothesis 12)
 
 Uses the same overnight, no-heating bins as ``scripts/thermal_momentum.py``.

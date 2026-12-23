@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Ground temperature at basement depth, as a damped and lagged annual wave.
 
 Hypothesis 03: below about 1.5 m the soil follows the air's annual wave with a

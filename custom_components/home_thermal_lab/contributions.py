@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """What each effect added to or took from a room's temperature (for a chart).
 
 A zone's temperature change is split into the terms the hypotheses measure::

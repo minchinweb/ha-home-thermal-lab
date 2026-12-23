@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Measure how rooms respond to a labelled event, such as cooking.
 
 Give the local start and end time of the event (and optionally when it really

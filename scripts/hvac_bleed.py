@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Measure heat bleeding into other zones when one zone calls (hypothesis 06).
 
 The zoning valves leak, so a heat call in one zone warms the others too, the

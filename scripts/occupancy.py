@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Can occupancy be read from room temperature changes? (hypothesis 15)
 
 Ground truth: Home Assistant occupancy sensors for the kitchen (z1), basement

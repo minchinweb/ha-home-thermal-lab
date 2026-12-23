@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Home Thermal Lab sensors. Nothing here switches anything.
 
 Four kinds, added as sub-entries in the web interface (``config_flow.py``) or

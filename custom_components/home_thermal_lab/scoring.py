@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Score forecasts as they were issued, and correct the outdoor forecast.
 
 Standard library only. Two ideas from ClimateAdvisor (hypothesis 16):

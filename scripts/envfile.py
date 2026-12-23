@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Load settings from a ``.env`` file (standard library only)."""
 
 from __future__ import annotations

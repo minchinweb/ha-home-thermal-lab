@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Can a door's state be read from the temperatures either side? (hypothesis 09)
 
 Ground truth is a door's contact sensor, by default the S basement bedroom door

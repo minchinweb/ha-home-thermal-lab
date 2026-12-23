@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the websocket statistics client (fake socket)."""
 from __future__ import annotations
 

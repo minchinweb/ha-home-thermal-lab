@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for irradiance and sun azimuth."""
 from __future__ import annotations
 

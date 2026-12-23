@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Set up the whole integration against real Home Assistant and its recorder.
 
 Skipped without ``homeassistant`` and ``pytest-homeassistant-custom-component``

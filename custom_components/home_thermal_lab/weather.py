@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Classify days by season and weather."""
 
 from __future__ import annotations

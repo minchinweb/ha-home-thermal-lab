@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Summarise furnace and AC activity per zone from Home Assistant history.
 
 A first look for hypotheses 05-08: how often, and for how long, does each zone

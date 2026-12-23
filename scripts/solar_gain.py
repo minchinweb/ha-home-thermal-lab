@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Predict a room's solar gain from sun position and irradiance (hypothesis 11).
 
 The office sensor and the office air-quality sensor are one room, so they are

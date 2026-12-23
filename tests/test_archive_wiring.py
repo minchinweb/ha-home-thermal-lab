@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Tests for the archive's Home Assistant wiring, with a fake ``hass``.
 
 Home Assistant and voluptuous are not installed here, so the few modules the

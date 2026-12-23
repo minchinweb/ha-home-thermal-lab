@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """How a room's temperature responds to furnace runs (hypotheses 05 and 13)."""
 
 from __future__ import annotations

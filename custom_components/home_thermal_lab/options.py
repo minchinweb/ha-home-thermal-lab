@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Turn the setup forms' text fields into the values the sensors use.
 
 The web setup (``config_flow.py``) cannot show nested lists, so dimmed lights

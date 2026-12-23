@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The Zones tab on House Structure's Thermal Lab page (needs Home Assistant).
 
 House Structure registers the Thermal Lab sidebar page; this adds the Zones

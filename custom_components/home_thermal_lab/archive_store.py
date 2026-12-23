@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """The forecast archive inside Home Assistant (needs Home Assistant).
 
 ``archive.py`` does the file work; this holds one directory, one lock and the

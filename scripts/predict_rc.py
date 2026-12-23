@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Backtest the zone model with a simulated thermostat (hypothesis 16, revised).
 
 The day forecast of the forecast sensor, run on history. At local midnight of

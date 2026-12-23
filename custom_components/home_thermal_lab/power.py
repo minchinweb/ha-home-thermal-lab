@@ -1,3 +1,4 @@
+# Copyright (c) 2026 MinchinWeb
 """Whole-house power around equipment events (hypothesis 14)."""
 
 from __future__ import annotations
